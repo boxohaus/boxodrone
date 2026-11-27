@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>BOXODRONE</title>
-<script>try{document.documentElement.dataset.type=JSON.parse(localStorage.getItem('drone.type'))||'garamond'}catch(e){}</script>
+<script>try{document.documentElement.dataset.type=JSON.parse(localStorage.getItem('drone.type'))||'glacial'}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400..700;1,400..700&display=swap" rel="stylesheet">
@@ -43,7 +43,7 @@ body.on .led{background:var(--verm);box-shadow:0 0 0 2px rgba(184,67,44,.3);anim
 @keyframes breathe{50%{opacity:.5}}
 @media(prefers-reduced-motion:reduce){body.on .led{animation:none}}
 .wrap{max-width:1240px;margin:0 auto;padding:16px max(16px,4vw) 40px;display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
-@media(min-width:900px){.wrap{grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);grid-template-areas:"top side" "voices side";align-items:start}.top{grid-area:top}.voices{grid-area:voices}.side{grid-area:side}}
+@media(min-width:900px){.wrap{grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);grid-template-areas:"top side" "voices side";align-items:start}.top{grid-area:top}.vcol{grid-area:voices}.side{grid-area:side}}
 .scope{background:var(--plate);border-radius:12px;overflow:hidden;color:var(--trace)}
 .fig{position:relative;height:clamp(190px,30vw,270px)}
 .fig canvas{position:absolute;inset:0;width:100%;height:100%;color:var(--trace);border:0 solid var(--grid)}
@@ -80,6 +80,7 @@ select{appearance:none;-webkit-appearance:none;height:44px;padding:0 32px 0 14px
 .opts button{height:40px;padding:0 13px;border-radius:20px;border:1px solid var(--edge);background:transparent;font-size:17px}
 .opts button.sel{background:var(--green);color:var(--on);border-color:var(--green)}
 .voices{display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
+.vcol{display:grid;gap:12px;align-content:start}
 @media(min-width:640px){.voices{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .voice,.panel{color:var(--ink);background:var(--card);border:1px solid var(--edge);border-radius:12px;padding:12px 16px 14px}
 .vh{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
@@ -138,6 +139,7 @@ input.long::-moz-range-thumb{width:26px;height:38px;border-radius:5px;background
 .plan li>span:last-child{white-space:nowrap;color:var(--ink);font-variant-numeric:lining-nums tabular-nums}
 .plan li.warn>span:last-child{color:var(--verm)}
 .plan li.note{display:block;border:0;color:var(--mute);font-style:italic}
+.dbg .plan{font-size:14px;margin:4px 0 8px}
 .lab.len{margin-top:8px}
 .looks button{display:flex;align-items:center;gap:8px}
 .sw{width:22px;height:22px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.2);flex:none}
@@ -184,7 +186,19 @@ input.long::-moz-range-thumb{width:26px;height:38px;border-radius:5px;background
     <p class="fsinfo" id="fsInfo" hidden></p>
   </section>
 
+  <div class="vcol">
   <section class="voices" id="voices" aria-label="Voices"></section>
+    <section class="panel" data-sec="noise">
+      <h2>Noise</h2>
+      <div class="row"><div class="seg sm" id="ntype" role="group" aria-label="Noise colour"><button data-nt="white">White</button><button data-nt="pink">Pink</button><button data-nt="brown">Brown</button></div>
+        <div class="seg sm" id="nroute" role="group" aria-label="Noise routing"><button data-nr="filter">Filtered</button><button data-nr="direct">Direct</button></div></div>
+      <div class="ctl"><div class="lab"><label for="nlvl">Level</label><input class="num" id="nlvl-o" type="text" inputmode="decimal" aria-label="Noise level"></div><input type="range" id="nlvl" min="0" max="1" step="0.001"></div>
+      <div class="two">
+        <div class="ctl"><div class="lab"><label for="nlr">Swell rate</label><input class="num" id="nlr-o" type="text" aria-label="Noise swell rate, seconds per cycle or hertz"></div><input type="range" id="nlr" min="0" max="1" step="0.001"></div>
+        <div class="ctl"><div class="lab"><label for="nld">Swell depth</label><input class="num" id="nld-o" type="text" inputmode="decimal" aria-label="Noise swell depth"></div><input type="range" id="nld" min="0" max="1" step="0.001"></div>
+      </div>
+    </section>
+  </div>
 
   <aside class="side">
     <section class="panel lock" data-sec="lock">
@@ -193,13 +207,12 @@ input.long::-moz-range-thumb{width:26px;height:38px;border-radius:5px;background
       <div class="lab len"><label for="llen">Length</label><input class="num" id="llen" type="text" aria-label="Length, for example 3 min, 90 min or 1:30:00"></div>
       <div class="opts" id="lenOpts" role="group" aria-label="Length shortcuts"><button data-len="180">3 min</button><button data-len="360">6 min</button><button data-len="1200">20 min</button><button data-len="2700">45 min</button><button data-len="5400">90 min</button><button data-fit="1" id="fitBtn">Fit to LFOs</button></div>
       <div class="row endrow"><span class="lbl">At the end</span><div class="seg sm" id="endMode" role="group" aria-label="At the end"><button data-end="repeat">Repeat</button><button data-end="once">Play once</button></div></div>
-      <ul class="plan" id="plan" aria-label="How the LFOs fit the loop"></ul>
       <div class="row">
         <button class="btn pri" id="mk">Make loop</button>
         <button class="btn" id="lp" hidden>Play loop</button>
       </div>
       <span id="loopSt"></span>
-      <details class="dbg"><summary>Loop details</summary><p id="loopDbg">No loop made yet.</p></details>
+      <details class="dbg"><summary>Loop details</summary><ul class="plan" id="plan" aria-label="How the LFOs fit the loop"></ul><p id="loopDbg">No loop made yet.</p></details>
     </section>
     <section class="panel" data-sec="filter">
       <h2>Filter</h2>
@@ -214,16 +227,6 @@ input.long::-moz-range-thumb{width:26px;height:38px;border-radius:5px;background
       <h2>Grit</h2>
       <div class="ctl"><div class="lab"><label for="drive">Drive</label><input class="num" id="drive-o" type="text" inputmode="decimal" aria-label="Drive amount"></div><input type="range" id="drive" min="0" max="1" step="0.001"></div>
       <div class="ctl"><div class="lab"><label for="crush">Crush</label><input class="num" id="crush-o" type="text" inputmode="decimal" aria-label="Crush bit depth"></div><input type="range" id="crush" min="0" max="1" step="0.001"></div>
-    </section>
-    <section class="panel" data-sec="noise">
-      <h2>Noise</h2>
-      <div class="row"><div class="seg sm" id="ntype" role="group" aria-label="Noise colour"><button data-nt="white">White</button><button data-nt="pink">Pink</button><button data-nt="brown">Brown</button></div>
-        <div class="seg sm" id="nroute" role="group" aria-label="Noise routing"><button data-nr="filter">Filtered</button><button data-nr="direct">Direct</button></div></div>
-      <div class="ctl"><div class="lab"><label for="nlvl">Level</label><input class="num" id="nlvl-o" type="text" inputmode="decimal" aria-label="Noise level"></div><input type="range" id="nlvl" min="0" max="1" step="0.001"></div>
-      <div class="two">
-        <div class="ctl"><div class="lab"><label for="nlr">Swell rate</label><input class="num" id="nlr-o" type="text" aria-label="Noise swell rate, seconds per cycle or hertz"></div><input type="range" id="nlr" min="0" max="1" step="0.001"></div>
-        <div class="ctl"><div class="lab"><label for="nld">Swell depth</label><input class="num" id="nld-o" type="text" inputmode="decimal" aria-label="Noise swell depth"></div><input type="range" id="nld" min="0" max="1" step="0.001"></div>
-      </div>
     </section>
     <section class="panel" data-sec="space">
       <h2>Space</h2>
@@ -636,6 +639,20 @@ function m4a(frames,asc,sr,ch){
   const head=new Uint8Array([...ftyp,...moov(ftyp.length+mlen+8),...u32(mdatSize),...str('mdat')]);
   return [head,...frames];
 }
+/* the encoder's setup bytes (the AudioSpecificConfig). Chrome hands them over bare; Safari reportedly wraps them in an
+   MPEG-4 ES descriptor (Apple's "magic cookie", 39 bytes), so unwrap that; then check them against the settings asked for */
+function ascFrom(d){
+  if(!d||d.length<2)return null;
+  if(d[0]!==3&&d[0]!==4&&d[0]!==5)return d;
+  let i=0;const len=()=>{let n=0,b,k=0;do{b=d[i++];n=n*128+(b&127)}while(b&128&&++k<4&&i<d.length);return n};
+  while(i<d.length){const tag=d[i++],n=len(),end=i+n;
+    if(tag===5)return d.slice(i,Math.min(end,d.length));
+    if(tag===3){const f=d[i+2];i+=3;if(f&128)i+=2;if(f&64)i+=1+d[i];if(f&32)i+=2}
+    else if(tag===4)i+=13;
+    else i=end}
+  return null;
+}
+function ascOK(a,sr,ch){return !!a&&a.length>=2&&a[0]>>3===2&&(((a[0]&7)<<1)|(a[1]>>7))===SRI.indexOf(sr)&&((a[1]>>3)&15)===ch}
 async function canAAC(){try{return typeof AudioEncoder!=='undefined'&&(await AudioEncoder.isConfigSupported({codec:'mp4a.40.2',sampleRate:48000,numberOfChannels:2,bitrate:128000})).supported}catch(e){return false}}
 /* gain at sample t of the finished track */
 function envAt(t,o){const s=t/o.sr;
@@ -658,7 +675,9 @@ async function encodeAAC(r,o,progress){
   await enc.flush();enc.close();if(err)throw err;
   /* raw AAC frames go into an .m4a; strip ADTS headers if an encoder added them */
   const raw=frames.map(f=>f[0]===0xFF&&(f[1]&0xF0)===0xF0?f.subarray((f[1]&1)?7:9):f);
-  if(!asc||asc.length<2){const sri=SRI.indexOf(sr);asc=new Uint8Array([(2<<3)|(sri>>1),((sri&1)<<7)|(2<<3)])}
+  const got=asc,un=ascFrom(got),ok=ascOK(un,sr,2);
+  if(ok)asc=un;else{const sri=SRI.indexOf(sr);asc=new Uint8Array([(2<<3)|(sri>>1),((sri&1)<<7)|(2<<3)])}
+  o.setup=(got?got.length+' bytes'+(un&&un!==got?', unwrapped':''):'none')+(ok?' → ':' → rebuilt ')+[...asc].map(x=>x.toString(16).padStart(2,'0')).join(' ');
   return m4a(raw,asc,sr,2);
 }
 function encodeWAV(r,o){
@@ -685,7 +704,7 @@ function fallbackWAV(why){
   const {r,o}=LE.keep,len=Math.min(o.len,600),o2={...o,len,T:o.once?Math.min(o.T,len-o.F):o.T};
   if(LE.url)URL.revokeObjectURL(LE.url);
   Object.assign(LE,{url:encodeWAV(r,o2),kind:'WAV',size:Math.round(len*o.sr*4),err:why+' → switched to WAV'});
-  Object.assign(loop,{aac:false,cut:len<o.len,fileLen:len,T:o2.T});
+  Object.assign(loop,{aac:false,cut:len<o.len,cutWhy:'refused',fileLen:len,T:o2.T});
   return true;
 }
 function watchLoop(){clearTimeout(LE.wd);LE.wd=setTimeout(()=>{const a=LE.el;if(!a||LE.active||!LE.isLoop)return;
@@ -723,8 +742,8 @@ function makeLoop(){
       else{url=encodeWAV(r,o)}
       LE.keep={r,o};r=null;
       if(LE.url)URL.revokeObjectURL(LE.url);
-      Object.assign(LE,{url,bakedVol:bv,kind:aac?'AAC .m4a':'WAV',size,err:'',tries:0});
-      Object.assign(loop,{len:Lp,T:o.T,reqT:T,once,fileLen:len,aac,cut,stale:false,state:'ready',phase:''});
+      Object.assign(LE,{url,bakedVol:bv,kind:aac?'AAC .m4a':'WAV',size,err:'',tries:0,setup:o.setup||''});
+      Object.assign(loop,{len:Lp,T:o.T,reqT:T,once,fileLen:len,aac,cut,cutWhy:cut?'noenc':'',stale:false,state:'ready',phase:''});
       playLoop(true);
     }catch(e){console.warn(e);loop.state='error';loop.phase='';uiLoop();ui()}
   },40);
@@ -742,12 +761,12 @@ function uiLoop(){
     const el=LE.el?LE.el.currentTime:0;
     if(on)s=loop.once?(el>loop.T?'Fading out':`Playing · ${fLen(el)} of ${fLen(loop.T)}`):`Loop playing · the track repeats every ${fLen(loop.fileLen)}`;
     else s=loop.once?`Loop ready · plays ${fLen(loop.T)}, then fades out`:`Loop ready · repeats every ${fLen(loop.fileLen)}`;
-    if(loop.cut&&!loop.stale)s+=' · this phone can’t compress audio, so tracks stop at 10 min';
+    if(loop.cut&&!loop.stale)s+=loop.cutWhy==='refused'?' · this phone wouldn’t play the compressed track, so this one stops at 10 min':' · this phone can’t compress audio, so tracks stop at 10 min';
     if(loop.stale)s+=' · you’ve changed the sound since';
   }
   st.textContent=s;txt('llen',fLen(loopLen));
   const a=LE.el,dt=$('#loopDbg');
-  if(dt)dt.textContent=LE.url?`Track: ${LE.kind}, ${fLen(loop.fileLen||0)}, ${(LE.size/1048576).toFixed(1)} MB · player: ${a?(LE.isLoop?'loaded':'idle')+', ready '+a.readyState+', network '+a.networkState+', '+(a.paused?'paused':'playing')+', at '+a.currentTime.toFixed(1)+' s of '+(isFinite(a.duration)?a.duration.toFixed(1):'?')+' s'+(a.error?', error '+a.error.code:''):'none'} · taps ${LE.tries||0}${LE.err?' · last problem: '+LE.err:''} · encoder ${typeof AudioEncoder!=='undefined'?'available':'missing'}`:'No loop made yet.';
+  if(dt)dt.textContent=LE.url?`Track: ${LE.kind}, ${fLen(loop.fileLen||0)}, ${(LE.size/1048576).toFixed(1)} MB · player: ${a?(LE.isLoop?'loaded':'idle')+', ready '+a.readyState+', network '+a.networkState+', '+(a.paused?'paused':'playing')+', at '+a.currentTime.toFixed(1)+' s of '+(isFinite(a.duration)?a.duration.toFixed(1):'?')+' s'+(a.error?', error '+a.error.code:''):'none'} · taps ${LE.tries||0}${LE.err?' · last problem: '+LE.err:''}${LE.setup?' · encoder setup: '+LE.setup:''} · encoder ${typeof AudioEncoder!=='undefined'?'available':'missing'}`:'No loop made yet.';
   document.querySelectorAll('#lenOpts [data-len]').forEach(b=>b.classList.toggle('sel',+b.dataset.len===Math.round(loopLen)));
   document.querySelectorAll('#endMode button').forEach(b=>b.classList.toggle('sel',b.dataset.end===endMode));
 }
@@ -769,6 +788,8 @@ function frame(pts,alpha){
 function wv(type,p){const f=p-Math.floor(p);return type==='sawtooth'?2*f-1:type==='square'?(f<.5?1:-1):type==='triangle'?1-4*Math.abs(f-.5):Math.sin(2*Math.PI*p)}
 function drawPreview(){
   if(!CW||!state)return;
+  /* stopped: a flat line. While a loop plays, the live graph has nothing to read, so show what the settings make */
+  if(!LE.active){frame(new Float32Array(2),.55);return}
   const N=Math.max(200,Math.round(CW*1.5)),T=2048/(ctx?ctx.sampleRate:48000),pts=new Float32Array(N),nl=state.nlvl*state.nlvl;let pk=1e-6,br=0;
   for(let k=0;k<N;k++){const t=k/(N-1)*T;let y=0;
     for(let i=0;i<4;i++){const v=state.voices[i];y+=v.lvl*v.lvl*wv(v.wave,freq(i)*t+PHASE[i])}
@@ -843,7 +864,7 @@ const swatch=L=>L.m?`background:conic-gradient(${L.sw[0]} 0 25%,${L.sw[1]} 0 50%
 $('#looksZ').innerHTML=LOOKS.filter(l=>!l.m).map(l=>`<button data-look="${l.id}"><i class="sw" style="${swatch(l)}"></i>${l.name}</button>`).join('');
 $('#looksM').innerHTML=LOOKS.filter(l=>l.m).map(l=>`<button data-look="${l.id}"><i class="sw" style="${swatch(l)}"></i>${l.name}</button>`).join('');
 function setLook(id){
-  const L=LOOKS.find(l=>l.id===id)||LOOKS[0],B={},r=document.documentElement;BK.forEach((k,i)=>B[k]=L.b[i]);
+  const L=LOOKS.find(l=>l.id===id)||LOOKS.find(l=>l.id==='ink'),B={},r=document.documentElement;BK.forEach((k,i)=>B[k]=L.b[i]);
   for(const [k,v] of Object.entries(cssVars(B)))r.style.setProperty(k,v);
   r.style.colorScheme=L.d?'dark':'light';
   document.querySelectorAll('[data-sec]').forEach(el=>{SECV.forEach(k=>el.style.removeProperty('--'+k));
@@ -860,7 +881,7 @@ function fitBrand(){const box=brandEl.parentElement,cs=getComputedStyle(box),w=b
   brandEl.style.fontSize='100px';const tw=brandEl.offsetWidth;if(!tw||!w)return;brandEl.style.fontSize=Math.max(28,Math.min(window.innerWidth<900?140:64,Math.floor(w/tw*100*.99)))+'px'}
 const brandRO=new ResizeObserver(fitBrand);brandRO.observe(brandEl.parentElement);
 try{document.fonts.ready.then(fitBrand)}catch(e){}
-function setType(t){t=t==='glacial'?'glacial':'garamond';document.documentElement.dataset.type=t;store.set(TYPEK,t);fitBrand();
+function setType(t){t=t==='garamond'?'garamond':'glacial';document.documentElement.dataset.type=t;store.set(TYPEK,t);fitBrand();
   document.querySelectorAll('#typeSeg button').forEach(b=>b.classList.toggle('sel',b.dataset.type===t));
   document.querySelectorAll('.num').forEach(sizeNum)}
 

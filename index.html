@@ -33,7 +33,29 @@ button:disabled{opacity:.55;cursor:default}
 h1{display:inline-block;margin:0;font-weight:500;font-size:48px;line-height:.92;letter-spacing:.01em;white-space:nowrap}
 @media(max-width:430px){.bar{gap:10px}.vol{gap:6px}.play{gap:8px;padding:0 15px 0 13px}}
 .vol{flex:1;display:flex;align-items:center;gap:10px;max-width:560px}
+/* S005: the volume's value shows just above the knob while it moves (a finger would hide it below), then fades */
+.vol{position:relative}
+.volv{position:absolute;bottom:calc(100% - 5px);left:0;transform:translateX(-50%);padding:1px 7px;border-radius:7px;background:var(--green);color:var(--on);font-size:14px;font-weight:600;line-height:1.25;white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .35s;z-index:7}
+.volv.show{opacity:1;transition:opacity .1s}
 .bar .play{margin-left:auto}
+/* S005: the Settings button sits beside Play and opens the Settings panel under the bar (the Look card moved into it) */
+.bar .gear{margin-left:auto}.bar .gear+.play{margin-left:0}
+.gear{flex:none;width:44px;height:44px;padding:0;border-radius:22px;border:1px solid var(--edge);background:transparent;display:grid;place-items:center;color:var(--ink)}
+.gear svg{width:22px;height:22px;fill:currentColor}
+.gear[aria-expanded=true]{background:var(--green);border-color:var(--green);color:var(--on)}
+.settings{position:absolute;top:calc(100% + 8px);right:max(16px,4vw,calc((100% - 1240px)/2 + 4vw));width:min(380px,calc(100% - 32px));max-height:calc(100vh - 150px);overflow:auto;box-shadow:0 12px 32px rgba(0,0,0,.28);z-index:6}
+.settings[hidden]{display:none}
+.settings>h2{margin:0 0 8px}
+.sethead{display:flex;align-items:baseline;gap:10px}
+.sethead h3{margin:0;font-size:18px;font-weight:700}
+/* S005: every card folds to its title line; the arrow points up when open, down when folded */
+.foldt{all:unset;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;display:inline-flex;align-items:center;gap:10px}
+.foldt:focus-visible{outline:2px solid currentColor;outline-offset:3px;border-radius:4px}
+.foldt::after{content:'';flex:none;width:8px;height:8px;color:var(--mute);border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:translateY(2px) rotate(-135deg)}
+.folded .foldt::after{transform:translateY(-2px) rotate(45deg)}
+.panel>h2 .foldt{display:flex;width:100%}.panel>h2 .foldt::after{margin:0 4px 0 auto}
+.panel.folded>:not(h2){display:none}.panel.folded>h2{margin:0}
+.voice.folded>:not(.vh){display:none}
 .vol svg{flex:none;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round}
 .play{flex:none;display:flex;align-items:center;gap:10px;height:46px;padding:0 20px 0 16px;border:0;border-radius:23px;background:var(--green);color:var(--on);font-size:19px;font-weight:500}
 .play:active{transform:translateY(1px)}
@@ -170,8 +192,15 @@ input.long::-moz-range-thumb{width:26px;height:38px;border-radius:5px;background
 <body>
 <header class="brand"><h1 id="brandName">BOXODRONE</h1></header>
 <div class="bar">
-  <label class="vol" for="vol" aria-label="Volume"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor" stroke="none"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg><input type="range" id="vol" min="0" max="1" step="0.01" value="0.7"></label>
+  <label class="vol" for="vol" aria-label="Volume"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor" stroke="none"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg><input type="range" id="vol" min="0" max="1" step="0.01" value="0.7"><output class="volv" id="volv" aria-hidden="true"></output></label>
+  <button class="gear" id="setBtn" aria-label="Settings" aria-expanded="false" aria-controls="settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M19.15 9.43 L21.94 9.73 L21.94 14.27 L19.15 14.57 L18.88 15.24 L20.64 17.42 L17.42 20.64 L15.24 18.88 L14.57 19.15 L14.27 21.94 L9.73 21.94 L9.43 19.15 L8.76 18.88 L6.58 20.64 L3.36 17.42 L5.12 15.24 L4.85 14.57 L2.06 14.27 L2.06 9.73 L4.85 9.43 L5.12 8.76 L3.36 6.58 L6.58 3.36 L8.76 5.12 L9.43 4.85 L9.73 2.06 L14.27 2.06 L14.57 4.85 L15.24 5.12 L17.42 3.36 L20.64 6.58 L18.88 8.76 Z M15.2 12 A3.2 3.2 0 1 0 8.8 12 A3.2 3.2 0 1 0 15.2 12 Z"/></svg></button>
   <button class="play" id="play" aria-pressed="false"><span class="led" aria-hidden="true"></span><span id="playLabel">Play</span></button>
+  <section class="panel settings" id="settings" data-sec="look" aria-label="Settings" hidden>
+    <h2>Settings</h2>
+    <div class="sethead"><h3>Look</h3><span id="lookNow"></span></div>
+    <span class="lgrp">Light or dark follows your phone’s setting</span>
+    <div class="opts looks" id="looksZ" role="group" aria-label="Looks"></div>
+  </section>
 </div>
 
 <main class="wrap">
@@ -200,7 +229,7 @@ input.long::-moz-range-thumb{width:26px;height:38px;border-radius:5px;background
   <div class="vcol">
   <section class="voices" id="voices" aria-label="Voices"></section>
     <section class="panel" data-sec="noise">
-      <h2>Noise</h2>
+      <h2><button class="foldt" data-fold="noise" aria-expanded="true">Noise</button></h2>
       <div class="row"><div class="seg sm" id="ntype" role="group" aria-label="Noise colour"><button data-nt="white">White</button><button data-nt="pink">Pink</button><button data-nt="brown">Brown</button></div>
         <div class="seg sm" id="nroute" role="group" aria-label="Noise routing"><button data-nr="filter">Filtered</button><button data-nr="direct">Direct</button></div></div>
       <div class="ctl"><div class="lab"><label for="nlvl">Level</label><input class="num" id="nlvl-o" type="text" inputmode="decimal" aria-label="Noise level"></div><input type="range" id="nlvl" min="0" max="1" step="0.001"></div>
@@ -213,7 +242,7 @@ input.long::-moz-range-thumb{width:26px;height:38px;border-radius:5px;background
 
   <aside class="side">
     <section class="panel" data-sec="filter">
-      <h2>Filter</h2>
+      <h2><button class="foldt" data-fold="filter" aria-expanded="true">Filter</button></h2>
       <div class="ctl"><div class="lab"><label for="cut">Cutoff</label><input class="num" id="cut-o" type="text" inputmode="decimal" aria-label="Cutoff value"></div><input type="range" id="cut" min="0" max="1" step="0.001"></div>
       <div class="ctl"><div class="lab"><label for="res">Resonance</label><input class="num" id="res-o" type="text" inputmode="decimal" aria-label="Resonance value"></div><input type="range" id="res" min="0" max="1" step="0.001"></div>
       <div class="two">
@@ -222,18 +251,18 @@ input.long::-moz-range-thumb{width:26px;height:38px;border-radius:5px;background
       </div>
     </section>
     <section class="panel" data-sec="grit">
-      <h2>Texture</h2>
+      <h2><button class="foldt" data-fold="grit" aria-expanded="true">Texture</button></h2>
       <div class="ctl"><div class="lab"><label for="drive">Drive</label><input class="num" id="drive-o" type="text" inputmode="decimal" aria-label="Drive amount"></div><input type="range" id="drive" min="0" max="1" step="0.001"></div>
       <div class="ctl"><div class="lab"><label for="crush">Crush</label><input class="num" id="crush-o" type="text" inputmode="decimal" aria-label="Crush bit depth"></div><input type="range" id="crush" min="0" max="1" step="0.001"></div>
     </section>
     <section class="panel" data-sec="space">
-      <h2>Space</h2>
+      <h2><button class="foldt" data-fold="space" aria-expanded="true">Space</button></h2>
       <div class="opts" id="rtype" role="group" aria-label="Reverb type"></div>
       <div class="ctl"><div class="lab"><label for="space">Reverb</label><input class="num" id="space-o" type="text" inputmode="decimal" aria-label="Reverb amount"></div><input type="range" id="space" min="0" max="1" step="0.001"></div>
       <div class="ctl"><div class="lab"><label for="beat">Beating</label><input class="num" id="beat-o" type="text" inputmode="decimal" aria-label="Beating detune in cents"></div><input type="range" id="beat" min="0" max="25" step="0.1"></div>
     </section>
     <section class="panel lock" data-sec="lock">
-      <h2>Loop</h2>
+      <h2><button class="foldt" data-fold="lock" aria-expanded="true">Loop</button></h2>
       <p>Records the current sound into one continuous track that keeps playing with the screen locked. Play once runs the full length, then fades out.</p>
       <div class="lab len"><label for="llen">Length</label><input class="num" id="llen" type="text" aria-label="Length, for example 3 min, 90 min or 1:30:00"></div>
       <div class="opts" id="lenOpts" role="group" aria-label="Length shortcuts"><button data-len="180">3 min</button><button data-len="360">6 min</button><button data-len="1200">20 min</button><button data-len="2700">45 min</button><button data-len="5400">90 min</button><button data-fit="1" id="fitBtn">Fit to LFOs</button></div>
@@ -244,12 +273,6 @@ input.long::-moz-range-thumb{width:26px;height:38px;border-radius:5px;background
       </div>
       <span id="loopSt"></span>
       <details class="dbg"><summary>Loop details</summary><ul class="plan" id="plan" aria-label="How the LFOs fit the loop"></ul><p id="loopDbg">No loop made yet.</p></details>
-    </section>
-    <section class="panel" data-sec="look">
-      <details class="fold" id="lookFold"><summary><h2>Look</h2><span id="lookNow"></span></summary>
-      <span class="lgrp">Light or dark follows your phone’s setting</span>
-      <div class="opts looks" id="looksZ" role="group" aria-label="Looks"></div>
-      </details>
     </section>
   </aside>
 </main>
@@ -991,9 +1014,24 @@ function defaultsAll(){
 }
 $('#rtype').innerHTML=Object.keys(RT).map(k=>`<button data-rt="${k}">${RT[k].label}</button>`).join('');
 const numIn=(id,label,mode)=>`<input class="num" id="${id}" type="text"${mode?` inputmode="${mode}"`:''} aria-label="${label}">`;
+/* S005: folded cards (the owner: "each module should be able to fold so you don't have to scroll as much"), remembered */
+const FOLDK='drone.folds';let folds=new Set(Array.isArray(store.get(FOLDK))?store.get(FOLDK):[]);
+function applyFolds(){document.querySelectorAll('[data-fold]').forEach(b=>{const f=folds.has(b.dataset.fold),box=b.closest('.voice,.panel');if(box)box.classList.toggle('folded',f);b.setAttribute('aria-expanded',String(!f))})}
+/* S005: the volume's value, shown while you move the slider and for a moment after (the owner: "add a visible value to the
+   volume slider that shows the value when you move it? Maybe it goes away once the volume is chosen?") */
+const volEl=$('#vol'),volv=$('#volv');let volT=0,volHeld=false;
+function showVol(){const v=+volEl.value;volv.textContent=Math.round(v*100)+'%';volv.style.left=(volEl.offsetLeft+12+v*(volEl.offsetWidth-24))+'px';
+  volv.classList.add('show');clearTimeout(volT);if(!volHeld)volT=setTimeout(()=>volv.classList.remove('show'),900)}
+volEl.addEventListener('pointerdown',()=>{volHeld=true;showVol()});volEl.addEventListener('input',showVol);
+addEventListener('pointerup',()=>{if(volHeld){volHeld=false;clearTimeout(volT);volT=setTimeout(()=>volv.classList.remove('show'),700)}});
+addEventListener('pointercancel',()=>{if(volHeld){volHeld=false;clearTimeout(volT);volT=setTimeout(()=>volv.classList.remove('show'),700)}});
+/* S005: the Settings panel, opened from the gear in the bar; a tap outside it, or Escape, closes it */
+function toggleSettings(open){const p=$('#settings'),b=$('#setBtn'),o=open===undefined?p.hidden:open;p.hidden=!o;b.setAttribute('aria-expanded',String(o))}
+document.addEventListener('pointerdown',e=>{if(!$('#settings').hidden&&!e.target.closest('#settings,#setBtn'))toggleSettings(false)},true);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#settings').hidden)toggleSettings(false)});
 function renderVoices(){
   voicesEl.innerHTML=[0,1,2,3].map(i=>`<article class="voice" data-sec="v${i+1}">
-    <div class="vh"><div><h3>Voice ${i+1}</h3><div class="ms"><button class="msb" data-mute="${i}" aria-pressed="false" aria-label="Mute voice ${i+1}">M</button><button class="msb" data-solo="${i}" aria-pressed="false" aria-label="Solo voice ${i+1}">S</button></div></div><div class="note"><b id="v${i}-n"></b><span><span id="v${i}-i"></span> · ${numIn(`v${i}-hz`,`Voice ${i+1} frequency in hertz, or a note like A3`)} Hz</span></div></div>
+    <div class="vh"><div><h3><button class="foldt" data-fold="v${i+1}" aria-expanded="true">Voice ${i+1}</button></h3><div class="ms"><button class="msb" data-mute="${i}" aria-pressed="false" aria-label="Mute voice ${i+1}">M</button><button class="msb" data-solo="${i}" aria-pressed="false" aria-label="Solo voice ${i+1}">S</button></div></div><div class="note"><b id="v${i}-n"></b><span><span id="v${i}-i"></span> · ${numIn(`v${i}-hz`,`Voice ${i+1} frequency in hertz, or a note like A3`)} Hz</span></div></div>
     <div class="pitch"><button class="nudge" data-v="${i}" data-d="-1" aria-label="Voice ${i+1} lower">−</button>
       <div><input type="range" class="long" id="v${i}-st" min="-12" max="24" step="1" aria-label="Voice ${i+1} pitch"><div class="ticks" aria-hidden="true"></div></div>
       <button class="nudge" data-v="${i}" data-d="1" aria-label="Voice ${i+1} higher">+</button></div>
@@ -1007,7 +1045,7 @@ function renderVoices(){
       <div class="ctl"><div class="lab"><label for="v${i}-lr">Rate</label>${numIn(`v${i}-lr-o`,`Voice ${i+1} LFO rate, seconds per cycle or hertz`)}</div><input type="range" id="v${i}-lr" min="0" max="1" step="0.001"></div>
       <div class="ctl"><div class="lab"><label for="v${i}-ld">Depth</label>${numIn(`v${i}-ld-o`,`Voice ${i+1} LFO depth`,'decimal')}</div><input type="range" id="v${i}-ld" min="0" max="1" step="0.01"></div>
     </div>
-  </article>`).join('');
+  </article>`).join('');applyFolds();
 }
 function userList(){
   let l=store.get(USER);
@@ -1160,6 +1198,8 @@ function press(b){
   if(d.bm){beatMode=d.bm;store.set(BMK,beatMode);if(curFset&&FX[curFset].beat)applyFset(curFset);else fsetInfo();return}
   if(d.o){const i=+d.v,v=state.voices[i];setPitch(i,v.st+12*(+d.o),v.fine,true,true);return}
   if(d.len||d.fit){if(d.fit&&loopLen>360)return;loopLen=d.fit?bestLen():+d.len;store.set(LOOPK,loopLen);if(LE.url&&loopLen!==loop.reqT)loop.stale=true;renderPlan();uiLoop();if(d.fit)say('Loop length '+fLen(loopLen));return}
+  if(b.id==='setBtn'){toggleSettings();return}
+  if(d.fold){const id=d.fold;if(folds.has(id))folds.delete(id);else folds.add(id);store.set(FOLDK,[...folds]);applyFolds();return}
   if(d.look){setLook(d.look);return}
   if(d.snap){clearFset();state.snap=d.snap;state.voices.forEach(v=>{if(d.snap!=='free')v.st=Math.round(v.st);else{v.st=Math.round((v.st+v.fine/100)*100)/100;v.fine=0}});syncAll();apply('voices');dirty();return}
   if(d.nt){state.ntype=d.nt;syncHead();apply('noise');dirty();return}

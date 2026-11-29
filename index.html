@@ -56,6 +56,10 @@ h1{display:inline-block;margin:0;font-weight:500;font-size:48px;line-height:.92;
 .panel>h2 .foldt{display:flex;width:100%}.panel>h2 .foldt::after{margin:0 4px 0 auto}
 .panel.folded>:not(h2){display:none}.panel.folded>h2{margin:0}
 .voice.folded>:not(.vh){display:none}
+/* S005: the Voices title folds all four voices at once; each voice keeps its own fold */
+.vtitle{margin:0 0 -4px;padding:0 16px;font-size:23px;line-height:1.1;font-weight:700}
+.vtitle .foldt{display:flex;width:100%}.vtitle .foldt::after{margin:0 4px 0 auto}
+#voices.gfold{display:none}
 .vol svg{flex:none;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round}
 .play{flex:none;display:flex;align-items:center;gap:10px;height:46px;padding:0 20px 0 16px;border:0;border-radius:23px;background:var(--green);color:var(--on);font-size:19px;font-weight:500}
 .play:active{transform:translateY(1px)}
@@ -106,7 +110,7 @@ select{appearance:none;-webkit-appearance:none;height:44px;padding:0 32px 0 14px
 @media(min-width:640px){.voices{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .voice,.panel{color:var(--ink);background:var(--card);border:1px solid var(--edge);border-radius:12px;padding:12px 16px 14px}
 .vh{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
-.vh h3{margin:3px 0 0;font-size:17px;font-weight:500;color:var(--mute)}
+.vh h3{margin:3px 0 0;font-size:17px;font-weight:500;color:var(--ink)}   /* S005: the card's text colour (was the grey --mute, 3.6:1) */
 .ms{display:flex;gap:6px;margin-top:8px}
 .msb{width:40px;height:36px;padding:0;border-radius:9px;border:1px solid var(--edge);background:transparent;font-size:15px;color:var(--mute)}
 .msb[aria-pressed=true]{background:var(--green);border-color:var(--green);color:var(--on)}
@@ -227,6 +231,7 @@ input.long::-moz-range-thumb{width:26px;height:38px;border-radius:5px;background
   </section>
 
   <div class="vcol">
+  <h2 class="vtitle"><button class="foldt" data-fold="voices" aria-expanded="true">Voices</button></h2>
   <section class="voices" id="voices" aria-label="Voices"></section>
     <section class="panel" data-sec="noise">
       <h2><button class="foldt" data-fold="noise" aria-expanded="true">Noise</button></h2>
@@ -253,6 +258,8 @@ input.long::-moz-range-thumb{width:26px;height:38px;border-radius:5px;background
     <section class="panel" data-sec="grit">
       <h2><button class="foldt" data-fold="grit" aria-expanded="true">Texture</button></h2>
       <div class="ctl"><div class="lab"><label for="drive">Drive</label><input class="num" id="drive-o" type="text" inputmode="decimal" aria-label="Drive amount"></div><input type="range" id="drive" min="0" max="1" step="0.001"></div>
+      <div class="ctl"><div class="lab"><label for="dist">Distortion</label><input class="num" id="dist-o" type="text" inputmode="decimal" aria-label="Distortion amount"></div><input type="range" id="dist" min="0" max="1" step="0.001"></div>
+      <div class="row typ"><span class="lbl">Character</span><div class="seg sm" id="dtype" role="group" aria-label="Distortion character"><button data-dt="fuzz">Fuzz</button><button data-dt="fold">Fold</button></div></div>
       <div class="ctl"><div class="lab"><label for="crush">Crush</label><input class="num" id="crush-o" type="text" inputmode="decimal" aria-label="Crush bit depth"></div><input type="range" id="crush" min="0" max="1" step="0.001"></div>
     </section>
     <section class="panel" data-sec="space">
@@ -295,7 +302,7 @@ function rate2v(hz){return clamp(Math.log(hz*360)/Math.log(3600),0,1)}
 const cutHz=v=>40*2**(v*8.2), qOf=v=>.7+v*v*24, drv=v=>24**v, bits=v=>v<.02?0:Math.round(8-(v-.02)/.98*6);
 const V=(st,lvl,wave,sec,ld,lt,p)=>({st,fine:0,lvl,wave,lr:rate2v(1/sec),ld,lt,p});
 /* the starting sound, and what Defaults returns to (S003, D1-D12): plain sine tones, centred, still, dry, filter open */
-const DEF={ver:2,a4:440,root:2,oct:2,snap:'just',beat:0,cut:1,res:0,frate:rate2v(1/25),fdepth:0,drive:0,crush:0,space:0,rtype:'hall',ntype:'white',nlvl:0,nroute:'filter',nlr:rate2v(1/12),nld:0,vol:.7,preset:'',
+const DEF={ver:2,a4:440,root:2,oct:2,snap:'just',beat:0,cut:1,res:0,frate:rate2v(1/25),fdepth:0,drive:0,dist:0,dtype:'fuzz',crush:0,space:0,rtype:'hall',ntype:'white',nlvl:0,nroute:'filter',nlr:rate2v(1/12),nld:0,vol:.7,preset:'',
   voices:[V(0,.85,'sine',18,0,'vol',0),V(7,.7,'sine',13,0,'vol',0),V(12,.55,'sine',9,0,'vol',0),V(19,.4,'sine',14,0,'vol',0)]};
 const KEY='drone.v1', USER='drone.user.v2', SLOTS='drone.slots.v1', LOOPK='drone.loopmin', ENDK='drone.loopend', LOOKK='drone.look', TYPEK='drone.type', BMK='drone.beatmode';
 const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
@@ -318,6 +325,7 @@ function merge(src){
   if(!RT[s.rtype])s.rtype='hall';
   if(!NT.includes(s.ntype))s.ntype='pink';
   if(s.nroute!=='filter'&&s.nroute!=='direct')s.nroute='filter';
+  if(s.dtype!=='fold')s.dtype='fuzz';
   s.root=clamp(Math.round(s.root),0,11);s.oct=clamp(Math.round(s.oct),1,4);s.a4=clamp(s.a4,400,480);
   if(Array.isArray(src.voices)&&src.voices.length===4){
     s.voices=s.voices.map((d,i)=>{const v=src.voices[i]||{},o={...d};
@@ -353,6 +361,7 @@ const G={
   frate:{fmt:v=>fRate(lfoHz(v)),parse:rateV,grp:'filter'},
   fdepth:{fmt:v=>'±'+(v*3).toFixed(1)+' oct',parse:t=>{const n=num(t);return n==null?null:clamp(Math.abs(n)/3,0,1)},grp:'filter'},
   drive:{fmt:v=>v<.01?'Clean':'×'+drv(v).toFixed(1),parse:t=>{if(/clean|off/i.test(t))return 0;const n=num(t);return n==null?null:n<=1?0:clamp(Math.log(n)/Math.log(24),0,1)},grp:'color'},
+  dist:{fmt:v=>v<.005?'Off':Math.round(v*100)+'%',parse:t=>/off/i.test(t)?0:pctP(t),grp:'color'},
   crush:{fmt:v=>bits(v)?bits(v)+'-bit':'Off',parse:t=>{if(/off/i.test(t))return 0;const n=num(t);if(n==null)return null;if(n<2)return 0;const b=clamp(Math.round(n),2,8);return .02+(8-b)/6*.98},grp:'color'},
   space:{fmt:fPct,parse:pctP,grp:'space'},
   beat:{fmt:v=>'±'+v.toFixed(1)+'¢',parse:t=>{const n=num(t);return n==null?null:clamp(Math.abs(n),0,25)},grp:'voices'},
@@ -396,6 +405,12 @@ function parsePitch(t){
 
 /* ---------- sound engine ---------- */
 function curveTanh(){const n=4096,c=new Float32Array(n);for(let i=0;i<n;i++)c[i]=Math.tanh(4*(i/(n-1)*2-1));return c}
+/* S005: Distortion's two characters (the owner: "Add distortion to texture (along w the overdrive and bit crush)").
+   Fuzz: a straight line; the shaper holds anything past ±1 at ±1, so the wave's peaks are cut flat (hard clipping).
+   Fold: a sine over FOLDN quarter-turns; past the edge the wave folds back on itself (wavefolding). */
+const FOLDN=9;
+function curveFuzz(){return new Float32Array([-1,1])}
+function curveFold(){const n=8192,c=new Float32Array(n);for(let i=0;i<n;i++)c[i]=Math.sin(Math.PI/2*FOLDN*(i/(n-1)*2-1));return c}
 function curveCrush(b){if(!b)return new Float32Array([-1,1]);const n=8192,c=new Float32Array(n),s=2**(b-1);for(let i=0;i<n;i++){const x=i/(n-1)*2-1;c[i]=Math.round(x*s)/s}return c}
 function makeIR(ac,type){
   const R=RT[type],sr=ac.sampleRate,pre=Math.floor(sr*R.pre),len=pre+Math.floor(sr*R.dur),b=ac.createBuffer(2,len,sr);
@@ -434,14 +449,17 @@ function springTank(ac,d,f0,fbv){
 }
 function graph(ac){
   const g=()=>ac.createGain(),o=()=>ac.createOscillator(),bq=(t,f,q)=>{const b=ac.createBiquadFilter();b.type=t;b.frequency.value=f;b.Q.value=q==null?-3:q;return b};/* -3 dB = no resonant peak (safe inside feedback loops) */
-  const E={ac,mix:g(),filter:ac.createBiquadFilter(),flfo:o(),flg:g(),pre:g(),shape:ac.createWaveShaper(),post:g(),crush:ac.createWaveShaper(),cPre:g(),cPost:g(),cK:null,fx:g(),dry:g(),wet:g(),
+  const E={ac,mix:g(),filter:ac.createBiquadFilter(),flfo:o(),flg:g(),pre:g(),shape:ac.createWaveShaper(),post:g(),fPre:g(),fSh:ac.createWaveShaper(),fPost:g(),oPre:g(),oSh:ac.createWaveShaper(),oPost:g(),dMk:g(),crush:ac.createWaveShaper(),cPre:g(),cPost:g(),cK:null,fx:g(),dry:g(),wet:g(),
     rin:g(),rv:g(),conv:[ac.createConvolver(),ac.createConvolver()],cg:[g(),g()],on:[false,false],cur:0,irType:null,master:g(),comp:ac.createDynamicsCompressor(),
     nAmp:g(),nLfo:o(),nLv:g(),nToMix:g(),nToFx:g(),nsrc:null,ntype:null,nb:{},v:[],bits:-1,offline:false};
   E.filter.type='lowpass';E.shape.curve=curveTanh();E.shape.oversample='2x';/* always: switching it while the sound plays clicks (S003, test_pops.py) */
+  /* S005: Distortion, Fuzz and Fold side by side; switching crossfades them (no curve swap, no gap). Oversampling fixed at 4x,
+     for the same reason as Drive's, and because hard edges alias more. */
+  E.fSh.curve=curveFuzz();E.fSh.oversample='4x';E.oSh.curve=curveFold();E.oSh.oversample='4x';E.fPost.gain.value=0;E.oPost.gain.value=0;
   const c=E.comp;c.threshold.value=-14;c.knee.value=10;c.ratio.value=8;c.attack.value=.005;c.release.value=.3;
   E.master.gain.value=0;E.cg[0].gain.value=0;E.cg[1].gain.value=0;
   E.flfo.connect(E.flg);E.flg.connect(E.filter.detune);
-  E.mix.connect(E.filter);E.filter.connect(E.pre);E.pre.connect(E.shape);E.shape.connect(E.post);E.post.connect(E.cPre);E.cPre.connect(E.crush);E.crush.connect(E.cPost);E.cPost.connect(E.fx);
+  E.mix.connect(E.filter);E.filter.connect(E.pre);E.pre.connect(E.shape);E.shape.connect(E.post);E.post.connect(E.fPre);E.fPre.connect(E.fSh);E.fSh.connect(E.fPost);E.fPost.connect(E.dMk);E.post.connect(E.oPre);E.oPre.connect(E.oSh);E.oSh.connect(E.oPost);E.oPost.connect(E.dMk);E.dMk.connect(E.cPre);E.cPre.connect(E.crush);E.crush.connect(E.cPost);E.cPost.connect(E.fx);
   E.fx.connect(E.dry);E.fx.connect(E.rin);
   for(let k=0;k<2;k++){E.conv[k].connect(E.cg[k]);E.cg[k].connect(E.rv)}
   E.rv.connect(E.wet);
@@ -474,10 +492,30 @@ function sv(E,p,v,tc){if(E.offline)p.setValueAtTime(v,0);else if(E.instant){cons
    to about 0.8 of full scale before the crusher and lowered by the same amount after it. The level is estimated from the
    voices that can be heard, routed noise and the drive curve; both gains move on matching exponential ramps, so their
    product stays 1. Updates under 15 % are skipped. Off: both 1 */
-function crushK(D){let A=0;for(let i=0;i<4;i++){const v=state.voices[i];if(audible(i))A+=v.lvl*v.lvl*.22}
+function texL(D){let A=0;for(let i=0;i<4;i++){const v=state.voices[i];if(audible(i))A+=v.lvl*v.lvl*.22}
   if(state.nroute==='filter')A+=state.nlvl*state.nlvl*.9*.35;
-  return clamp(.8/Math.max(Math.tanh(D*A)*D**-.45,.01),1,16)}
-function crushGain(E){const K=bits(state.crush)?crushK(drv(state.drive)):1;if(E.cK!=null&&Math.abs(Math.log(K/E.cK))<.15)return;E.cK=K;
+  return Math.max(Math.tanh(D*A)*D**-.45,.01)}   /* the estimated peak after Drive (S005: moved out of crushK, unchanged) */
+function crushK(D){return clamp(.8/texL(D),1,16)}
+/* S005: Distortion's gains. Before each shaper, the sound is scaled by the amount relative to its own level; after it, back to
+   that level, so turning Distortion up changes the tone, not the loudness. The level is measured from the live sound (distL,
+   a peak that follows the sound over about half a second); before anything has played, the Drive estimate stands in.
+   At Off (0) Fuzz stays below its edge and Fold on the straight start of its curve, so the sound passes unchanged. */
+let distL=0,distMk=1;   /* distMk: the loudness match, measured live, also used when a loop is made */
+function distLevel(){return distL>.003?distL:texL(drv(state.drive))}
+function distGains(){const a=state.dist||0,L=distLevel(),G=.5+31.5*a**1.5,F=.06+8.8*a**1.4,pk=F<1?Math.sin(Math.PI/2*F):1;
+  return {fp:G/L,fq:L/Math.min(G,1),op:F/(FOLDN*L),oq:L/pk}}
+function distGain(E,tc){const g=distGains(),fold=state.dtype==='fold';
+  sv(E,E.fPre.gain,g.fp,tc);sv(E,E.oPre.gain,g.op,tc);sv(E,E.fPost.gain,fold?0:g.fq,tc);sv(E,E.oPost.gain,fold?g.oq:0,tc);
+  if(E.offline||E.instant)sv(E,E.dMk.gain,state.dist>0?distMk:1)}
+function distMeter(){if(!E||!E.dMeter||!playing)return;const b=E.dBuf||(E.dBuf=new Float32Array(E.dMeter.fftSize));E.dMeter.getFloatTimeDomainData(b);
+  let pk=0;for(let i=0;i<b.length;i++){const x=Math.abs(b[i]);if(x>pk)pk=x}
+  distL=Math.max(pk,distL*.97);if(!E.dLast||Math.abs(Math.log(Math.max(distL,1e-4)/E.dLast))>.1){E.dLast=Math.max(distL,1e-4);distGain(E,.15)}
+  /* the loudness match: clipping and folding pack a four-voice drone much denser than its peaks show, so the loudness in and out
+     is compared (smoothed over about a third of a second) and a makeup gain evens them out; at Off it stays at 1 */
+  const o=E.dOb||(E.dOb=new Float32Array(E.dOut.fftSize));E.dOut.getFloatTimeDomainData(o);let si=0,so=0;for(let i=0;i<b.length;i++){si+=b[i]*b[i];so+=o[i]*o[i]}
+  E.ri=(E.ri||si)*.92+si*.08;E.ro=(E.ro||so)*.92+so*.08;
+  const mk=state.dist>0&&E.ro>1e-9?clamp(Math.sqrt(E.ri/E.ro),.1,4):1;if(Math.abs(Math.log(mk/distMk))>.03){distMk=mk;sv(E,E.dMk.gain,mk,.12)}}
+function crushGain(E){distGain(E);const K=bits(state.crush)?crushK(drv(state.drive)):1;if(E.cK!=null&&Math.abs(Math.log(K/E.cK))<.15)return;E.cK=K;
   const a=E.cPre.gain,b=E.cPost.gain;
   if(E.offline){a.setValueAtTime(K,0);b.setValueAtTime(1/K,0);return}
   const t=E.ac.currentTime;
@@ -647,6 +685,8 @@ function ensureCtx(){
   claimSession();
   if(!ctx){const AC=window.AudioContext||window.webkitAudioContext;try{ctx=new AC({latencyHint:'playback'})}catch(e){ctx=new AC()}
     E=graph(ctx);E.an=ctx.createAnalyser();E.an.fftSize=2048;E.out.connect(E.an);E.outOn=true;E.an.connect(ctx.destination);
+    E.dMeter=ctx.createAnalyser();E.dMeter.fftSize=2048;E.post.connect(E.dMeter);   /* S005: Distortion's input level, live only (after the output meter) */
+    E.dOut=ctx.createAnalyser();E.dOut.fftSize=2048;E.fPost.connect(E.dOut);E.oPost.connect(E.dOut);   /* and its output, before the loudness match */
     ctx.onstatechange=()=>{if(playing&&ctx.state!=='running')fadeBack();ui();if(ctx.state==='running'&&!raf)loopDraw()};applyInstant(E)}
   const r=ctx.resume();if(r&&r.catch)r.catch(()=>{});
 }
@@ -864,7 +904,7 @@ function drawLive(){
   for(let k=0;k<n;k++)pts[k]=clamp(buf[s+k*step]*gS*.95,-1.1,1.1);
   frame(pts,1);
 }
-function loopDraw(){if(!ctx||ctx.state!=='running'){raf=0;drawPreview();return}drawLive();raf=requestAnimationFrame(loopDraw)}
+function loopDraw(){if(!ctx||ctx.state!=='running'){raf=0;drawPreview();return}drawLive();distMeter();raf=requestAnimationFrame(loopDraw)}
 function sizeScope(){dpr=Math.min(2,window.devicePixelRatio||1);CW=cv.clientWidth;CH=cv.clientHeight;cv.width=Math.round(CW*dpr);cv.height=Math.round(CH*dpr);if(!raf)drawPreview()}
 const scopeRO=new ResizeObserver(sizeScope);scopeRO.observe(cv);
 
@@ -1016,7 +1056,8 @@ $('#rtype').innerHTML=Object.keys(RT).map(k=>`<button data-rt="${k}">${RT[k].lab
 const numIn=(id,label,mode)=>`<input class="num" id="${id}" type="text"${mode?` inputmode="${mode}"`:''} aria-label="${label}">`;
 /* S005: folded cards (the owner: "each module should be able to fold so you don't have to scroll as much"), remembered */
 const FOLDK='drone.folds';let folds=new Set(Array.isArray(store.get(FOLDK))?store.get(FOLDK):[]);
-function applyFolds(){document.querySelectorAll('[data-fold]').forEach(b=>{const f=folds.has(b.dataset.fold),box=b.closest('.voice,.panel');if(box)box.classList.toggle('folded',f);b.setAttribute('aria-expanded',String(!f))})}
+function applyFolds(){document.querySelectorAll('[data-fold]').forEach(b=>{const id=b.dataset.fold,f=folds.has(id),box=id==='voices'?b.closest('h2'):b.closest('.voice,.panel');if(box)box.classList.toggle('folded',f);b.setAttribute('aria-expanded',String(!f))});
+  $('#voices').classList.toggle('gfold',folds.has('voices'))}
 /* S005: the volume's value, shown while you move the slider and for a moment after (the owner: "add a visible value to the
    volume slider that shows the value when you move it? Maybe it goes away once the volume is chosen?") */
 const volEl=$('#vol'),volv=$('#volv');let volT=0,volHeld=false;
@@ -1087,7 +1128,7 @@ function syncHead(){
   $('#rootHz').textContent=NOTES[state.root]+state.oct+' · '+rootHz().toFixed(1)+' Hz';
   txt('a4',String(Math.round(state.a4*100)/100));
   const sel=(q,k,v)=>document.querySelectorAll(q).forEach(b=>b.classList.toggle('sel',b.dataset[k]===v));
-  sel('#snap button','snap',state.snap);sel('#ntype button','nt',state.ntype);sel('#nroute button','nr',state.nroute);sel('#rtype button','rt',state.rtype);
+  sel('#snap button','snap',state.snap);sel('#ntype button','nt',state.ntype);sel('#nroute button','nr',state.nroute);sel('#rtype button','rt',state.rtype);sel('#dtype button','dt',state.dtype);
 }
 function syncG(id){const el=$('#'+id);el.value=state[id];fill(el);txt(id+'-o',G[id].fmt(state[id]))}
 function syncAll(){
@@ -1161,15 +1202,15 @@ $('#saveCancel').addEventListener('click',()=>{$('#saveForm').hidden=true});
 /* double-tap to default (S003, T1-T6): two taps without dragging, within 350 ms, on one slider or in one choice group.
    Buttons tapped repeatedly (octave, nudge, Play, Back, mute, solo) and the loop, look and type controls are left out */
 const TAPMS=350;let tapA=null,lastTap=null;
-const VLAB={lvl:'level',p:'pan',lr:'LFO rate',ld:'LFO depth'},GLAB={vol:'Volume',cut:'Cutoff',res:'Resonance',frate:'Filter LFO rate',fdepth:'Sweep',drive:'Drive',crush:'Crush',space:'Reverb',beat:'Beating',nlvl:'Noise level',nlr:'Swell rate',nld:'Swell depth'};
+const VLAB={lvl:'level',p:'pan',lr:'LFO rate',ld:'LFO depth'},GLAB={vol:'Volume',cut:'Cutoff',res:'Resonance',frate:'Filter LFO rate',fdepth:'Sweep',drive:'Drive',dist:'Distortion',crush:'Crush',space:'Reverb',beat:'Beating',nlvl:'Noise level',nlr:'Swell rate',nld:'Swell depth'};
 function resetSlider(id){
   const m=/^v(\d)-(st|lvl|p|lr|ld)$/.exec(id);
   if(m){const i=+m[1],k=m[2],dv=DEF.voices[i];
     if(k==='st'){setPitch(i,dv.st,0);say('Voice '+(i+1)+' pitch back to '+noteName(dv.st));return}
     setV(i,k,dv[k]);say('Voice '+(i+1)+' '+VLAB[k]+' back to '+VP[k].fmt(dv[k],state.voices[i]));return}
   if(G[id]){setG(id,DEF[id]);say(GLAB[id]+' back to '+G[id].fmt(DEF[id]))}}
-const GD={w:['w','Wave'],t:['t','LFO target'],snap:['snap','Tuning'],nt:['nt','Noise colour'],nr:['nr','Noise routing'],rt:['rt','Reverb type'],bm:['bm','Beat style']};
-function resetGroup(k,v){const vi=v==null?null:+v,val=k==='w'?DEF.voices[vi].wave:k==='t'?DEF.voices[vi].lt:k==='snap'?DEF.snap:k==='nt'?DEF.ntype:k==='nr'?DEF.nroute:k==='rt'?DEF.rtype:'bin';
+const GD={w:['w','Wave'],t:['t','LFO target'],snap:['snap','Tuning'],nt:['nt','Noise colour'],nr:['nr','Noise routing'],rt:['rt','Reverb type'],bm:['bm','Beat style'],dt:['dt','Distortion character']};
+function resetGroup(k,v){const vi=v==null?null:+v,val=k==='w'?DEF.voices[vi].wave:k==='t'?DEF.voices[vi].lt:k==='snap'?DEF.snap:k==='nt'?DEF.ntype:k==='nr'?DEF.nroute:k==='rt'?DEF.rtype:k==='dt'?DEF.dtype:'bin';
   const b=document.querySelector(`[data-${GD[k][0]}="${val}"]`+(vi==null?'':`[data-v="${vi}"]`));if(!b)return;press(b);
   const nm=k==='w'?(WAVES.find(w=>w[0]===val)||[,val])[1]:b.textContent.trim();say(GD[k][1]+(vi==null?'':' (voice '+(vi+1)+')')+' back to '+nm)}
 document.addEventListener('pointerdown',e=>{const el=e.target.closest&&e.target.closest('input[type=range]');tapA=el?{el,x:e.clientX,y:e.clientY,moved:0}:null},true);
@@ -1180,7 +1221,7 @@ document.addEventListener('pointerup',e=>{const a=tapA;tapA=null;if(!a)return;if
   lastTap={key:a.el.id,t:now}},true);
 document.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b||b.closest('form'))return;
-  const d=b.dataset,gk=d.w?'w':d.t?'t':d.snap?'snap':d.nt?'nt':d.nr?'nr':d.rt?'rt':d.bm?'bm':'';
+  const d=b.dataset,gk=d.w?'w':d.t?'t':d.snap?'snap':d.nt?'nt':d.nr?'nr':d.rt?'rt':d.bm?'bm':d.dt?'dt':'';   /* S005: dt, Distortion's character */
   if(gk){const key=gk+(d.v||'')+':'+d[gk],now=performance.now();/* the same button twice */if(lastTap&&lastTap.key===key&&now-lastTap.t<TAPMS){lastTap=null;resetGroup(gk,d.v);return}lastTap={key,t:now}}
   press(b);
 });
@@ -1205,6 +1246,7 @@ function press(b){
   if(d.nt){state.ntype=d.nt;syncHead();apply('noise');dirty();return}
   if(d.nr){state.nroute=d.nr;syncHead();apply('noise');dirty();return}
   if(d.rt){state.rtype=d.rt;syncHead();apply('space');dirty();return}
+  if(d.dt){state.dtype=d.dt;syncHead();apply('color');dirty();return}
   if(d.d){const i=+d.v;setPitch(i,state.voices[i].st+(+d.d)*(state.snap==='free'?.05:1),0);return}
   if(d.w){setV(+d.v,'wave',d.w);return}
   if(d.t){const i=+d.v;state.voices[i].lt=d.t;syncVoice(i);voiceApply(i);dirty();return}

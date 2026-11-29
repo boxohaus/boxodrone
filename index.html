@@ -63,6 +63,30 @@ h1{display:inline-block;margin:0;font-weight:500;font-size:48px;line-height:.92;
 /* S006: the pitch settings fold as the Pitch card (the owner: "Yes, build it in Teal 2"); the graph and Back row stay outside */
 .top>.pcard{margin-top:12px}
 .pcard .key{margin-top:6px}
+/* S006: the grid of 16 sounds, and Easy mode (the owner: "Build easy mode"). The squares hold no text, so a long press
+   can't select any; the hold shows as a slow shrink, since iPhone Safari has no haptics for web pages */
+.top>.gcard{margin-top:12px;--gap:var(--card)}
+.gridwrap{max-width:520px}
+.ghead{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:4px 0 6px;font-size:14px;color:var(--mute);text-align:center;letter-spacing:.02em}
+.gsq{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.sq{position:relative;display:block;width:100%;aspect-ratio:1/1;padding:0;border:0;border-radius:14px;background:var(--c);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ink) 9%,transparent);-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-user-drag:none;touch-action:manipulation;transition:transform .2s ease}
+.sq.hold{transform:scale(.9);transition:transform .55s cubic-bezier(.2,.7,.3,1)}
+.sq[aria-pressed=true]{box-shadow:0 0 0 3px var(--gap),0 0 0 5.5px var(--ink)}
+.sq.mine::after{content:'';position:absolute;top:9px;right:9px;width:7px;height:7px;border-radius:50%;background:var(--dot)}
+.gcap{min-height:1.45em;margin:12px 0 0;font-size:15px;color:var(--mute);text-align:center}
+.settings .sethead~.sethead{margin-top:16px}
+.settings .seg{margin-top:6px}
+.sqmenu{position:fixed;left:50%;bottom:max(16px,env(safe-area-inset-bottom));transform:translateX(-50%);width:min(380px,calc(100% - 32px));z-index:8;box-shadow:0 12px 32px rgba(0,0,0,.3)}
+.sqmenu[hidden]{display:none}
+.sqmenu h2{display:flex;align-items:center;gap:10px}
+.sqmenu .sw{width:26px;height:26px;border-radius:8px}
+.sqmenu .row{margin-top:12px}
+body.easy .tools,body.easy #saveForm,body.easy .pcard,body.easy .vcol,body.easy .side{display:none}
+body.easy .top>.gcard{margin-top:18px;padding:0;border:0;background:none;--gap:var(--bg)}
+body.easy .gcard>h2{display:none}
+body.easy .gcard.folded>.gridwrap{display:block}
+body.easy .gridwrap{margin:0 auto}
+@media(min-width:900px){body.easy .wrap{max-width:640px;grid-template-columns:minmax(0,1fr);grid-template-areas:"top"}}
 .vol svg{flex:none;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round}
 .play{flex:none;display:flex;align-items:center;gap:10px;height:46px;padding:0 20px 0 16px;border:0;border-radius:23px;background:var(--green);color:var(--on);font-size:19px;font-weight:500}
 .play:active{transform:translateY(1px)}
@@ -204,6 +228,12 @@ input.long::-moz-range-thumb{width:26px;height:38px;border-radius:5px;background
   <button class="play" id="play" aria-pressed="false"><span class="led" aria-hidden="true"></span><span id="playLabel">Play</span></button>
   <section class="panel settings" id="settings" data-sec="look" aria-label="Settings" hidden>
     <h2>Settings</h2>
+    <div class="sethead"><h3>Mode</h3></div>
+    <div class="seg" role="group" aria-label="Mode"><button data-mode="easy">Easy</button><button data-mode="adv">Advanced</button></div>
+    <span class="lgrp">Easy: a grid of sounds to listen to. Advanced: every control.</span>
+    <div class="sethead"><h3>Beats</h3></div>
+    <div class="seg" role="group" aria-label="Beat style"><button data-bm="bin">Binaural</button><button data-bm="mono">Monaural</button></div>
+    <span class="lgrp">Binaural beats need headphones; monaural beats work on speakers too.</span>
     <div class="sethead"><h3>Look</h3><span id="lookNow"></span></div>
     <span class="lgrp">Light or dark follows your phone’s setting</span>
     <div class="opts looks" id="looksZ" role="group" aria-label="Looks"></div>
@@ -218,6 +248,12 @@ input.long::-moz-range-thumb{width:26px;height:38px;border-radius:5px;background
     </div>
     <div class="tools"><button class="chip act" id="undo" disabled aria-label="Back to the previous settings"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3 2 7l4 4"/><path d="M2.5 7H10a4 4 0 0 1 0 8H8"/></svg>Back</button><button class="chip act" id="defs" aria-label="Every sound setting back to its default">Defaults</button><div class="chips" id="presets" aria-label="Saved sounds"></div></div>
     <form class="saveform" id="saveForm" hidden><input id="pname" type="text" maxlength="40" autocomplete="off" aria-label="Name for this sound"><button type="submit" class="chip sel">Save</button><button type="button" class="chip" id="saveCancel">Cancel</button></form>
+    <section class="panel gcard" data-sec="grid" aria-label="Grid of sounds">
+    <h2><button class="foldt" data-fold="grid" aria-expanded="true">Grid</button></h2>
+    <div class="gridwrap"><div class="ghead" aria-hidden="true"><span>Sleep</span><span>Meditate</span><span>Relax</span><span>Focus</span></div>
+      <div class="gsq" id="gsq" role="group" aria-label="Sounds: hold a square to save the current sound in it"></div>
+      <p class="gcap" id="gcap"></p></div>
+    </section>
     <section class="panel pcard" data-sec="pitch">
     <h2><button class="foldt" data-fold="pitch" aria-expanded="true">Pitch</button></h2>
     <div class="key">
@@ -289,6 +325,10 @@ input.long::-moz-range-thumb{width:26px;height:38px;border-radius:5px;background
     </section>
   </aside>
 </main>
+<section class="panel sqmenu" id="gmenu" data-sec="look" role="dialog" aria-labelledby="gmT" hidden>
+  <h2 id="gmT"></h2><p id="gmP"></p>
+  <div class="row"><button class="btn pri" data-gm="save">Save here</button><button class="btn" data-gm="restore">Restore original</button><button class="btn" data-gm="cancel">Cancel</button></div>
+</section>
 
 <script>
 {
@@ -308,7 +348,7 @@ function rate2v(hz){return clamp(Math.log(hz*360)/Math.log(3600),0,1)}
 const cutHz=v=>40*2**(v*8.2), qOf=v=>.7+v*v*24, drv=v=>24**v, bits=v=>v<.02?0:Math.round(8-(v-.02)/.98*6);
 const V=(st,lvl,wave,sec,ld,lt,p)=>({st,fine:0,lvl,wave,lr:rate2v(1/sec),ld,lt,p});
 /* the starting sound, and what Defaults returns to (S003, D1-D12): plain sine tones, centred, still, dry, filter open */
-const DEF={ver:2,a4:440,root:2,oct:2,snap:'just',beat:0,cut:1,res:0,frate:rate2v(1/25),fdepth:0,drive:0,dist:0,dtype:'fuzz',crush:0,space:0,rtype:'hall',ntype:'white',nlvl:0,nroute:'filter',nlr:rate2v(1/12),nld:0,vol:.7,preset:'',
+const DEF={ver:2,a4:440,root:2,oct:2,snap:'just',beat:0,cut:1,res:0,frate:rate2v(1/25),fdepth:0,drive:0,dist:0,dtype:'fuzz',crush:0,space:0,rtype:'hall',ntype:'white',nlvl:0,nroute:'filter',nlr:rate2v(1/12),nld:0,vol:.7,preset:'',gsq:-1,
   voices:[V(0,.85,'sine',18,0,'vol',0),V(7,.7,'sine',13,0,'vol',0),V(12,.55,'sine',9,0,'vol',0),V(19,.4,'sine',14,0,'vol',0)]};
 const KEY='drone.v1', USER='drone.user.v2', SLOTS='drone.slots.v1', LOOPK='drone.loopmin', ENDK='drone.loopend', LOOKK='drone.look', TYPEK='drone.type', BMK='drone.beatmode';
 const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
@@ -418,12 +458,20 @@ const FOLDN=9;
 function curveFuzz(){return new Float32Array([-1,1])}
 function curveFold(){const n=8192,c=new Float32Array(n);for(let i=0;i<n;i++)c[i]=Math.sin(Math.PI/2*FOLDN*(i/(n-1)*2-1));return c}
 function curveCrush(b){if(!b)return new Float32Array([-1,1]);const n=8192,c=new Float32Array(n),s=2**(b-1);for(let i=0;i<n;i++){const x=i/(n-1)*2-1;c[i]=Math.round(x*s)/s}return c}
+/* S006: each reverb is built from a fixed seed, so it is the same every time: in every session, and in a loop as in the live
+   sound. Before, fresh random noise each time meant each pure tone of a drone came back from the reverb louder or quieter at
+   random (renders of one sound differed by up to 4 dB, and the two ears by up to 6 dB; tests/test_easy_loudness.py) */
+function seeded(n){let a=n>>>0;return()=>{a=a+0x6D2B79F5>>>0;let t=a;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296}}
+const IRSEED={room:11,hall:23,plate:37,spring:41,cathedral:53,cloud:67,shimmer:79};
+/* It is always made at 48 kHz and, on a device running at another rate, resampled to it, so it responds the same everywhere
+   (the grid's per-square balance, below, is measured on it) */
 function makeIR(ac,type){
-  const R=RT[type],sr=ac.sampleRate,pre=Math.floor(sr*R.pre),len=pre+Math.floor(sr*R.dur),b=ac.createBuffer(2,len,sr);
-  for(let ch=0;ch<2;ch++){const d=b.getChannelData(ch);let lp=0;
-    for(let i=pre;i<len;i++){const t=(i-pre)/sr,u=t/R.dur,a=R.a0+(R.a1-R.a0)*u;lp+=a*((Math.random()*2-1)-lp);
+  const R=RT[type],SR=48000,sr=ac.sampleRate,pre=Math.floor(SR*R.pre),len=pre+Math.floor(SR*R.dur),L2=sr===SR?len:Math.floor(len*sr/SR),b=ac.createBuffer(2,L2,sr);
+  for(let ch=0;ch<2;ch++){const d=sr===SR?b.getChannelData(ch):new Float32Array(len+1),rnd=seeded((IRSEED[type]||7)*1000+ch);let lp=0;
+    for(let i=pre;i<len;i++){const t=(i-pre)/SR,u=t/R.dur,a=R.a0+(R.a1-R.a0)*u;lp+=a*((rnd()*2-1)-lp);
       let env=Math.exp(-6.9*u);if(R.swell)env*=1-Math.exp(-t/R.swell);d[i]=lp*env}
-    if(R.er)for(let k=0;k<6;k++){const i=pre+Math.floor(sr*(.006+Math.random()*.05));if(i<len)d[i]+=(Math.random()<.5?-1:1)*(.5-k*.06)}}
+    if(R.er)for(let k=0;k<6;k++){const i=pre+Math.floor(SR*(.006+rnd()*.05));if(i<len)d[i]+=(rnd()<.5?-1:1)*(.5-k*.06)}
+    if(sr!==SR){const o=b.getChannelData(ch),k=SR/sr;for(let i=0;i<L2;i++){const x=i*k,j=Math.floor(x),f=x-j;o[i]=d[j]*(1-f)+d[j+1]*f}}}
   return b;
 }
 function noiseBuf(E,type){
@@ -493,7 +541,10 @@ function graph(ac){
   return E;
 }
 /* instant mode jumps straight to the value: used when the sound starts, so nothing sweeps from the engine's 440 Hz defaults */
-function sv(E,p,v,tc){if(E.offline)p.setValueAtTime(v,0);else if(E.instant){const t=E.ac.currentTime;p.cancelScheduledValues(t);p.setValueAtTime(v,t)}else p.setTargetAtTime(v,E.ac.currentTime,tc||.04)}
+/* S006: E.glide (seconds, a time constant) slows every change down while the sound moves from one grid square to the next;
+   E.at schedules a jump at that moment, used for a voice while it is faded out (so the jump can't be heard) */
+function sv(E,p,v,tc){if(E.offline)p.setValueAtTime(v,0);else if(E.at!=null){p.cancelScheduledValues(E.at);p.setValueAtTime(v,E.at)}else if(E.instant){const t=E.ac.currentTime;p.cancelScheduledValues(t);p.setValueAtTime(v,t)}else p.setTargetAtTime(v,E.ac.currentTime,Math.max(tc||.04,E.glide||0))}
+const settleMs=(E,ms)=>Math.max(ms,(E.glide||0)*6000);   /* wait this long before disconnecting something faded out */
 /* Crush (S003): its bit steps are fixed, so a quiet sound fell below the first step and gated into pops. The sound is raised
    to about 0.8 of full scale before the crusher and lowered by the same amount after it. The level is estimated from the
    voices that can be heard, routed noise and the drive curve; both gains move on matching exponential ramps, so their
@@ -528,16 +579,16 @@ function crushGain(E){distGain(E);const K=bits(state.crush)?crushK(drv(state.dri
   if(E.instant){a.cancelScheduledValues(t);b.cancelScheduledValues(t);a.setValueAtTime(K,t);b.setValueAtTime(1/K,t);return}
   for(const [p,v] of [[a,K],[b,1/K]]){p.cancelScheduledValues(t);p.setValueAtTime(Math.max(p.value,1e-4),t);p.exponentialRampToValueAtTime(v,t+.06)}}
 function applyInstant(E){E.instant=true;try{applyAll(E)}finally{E.instant=false}}
-function applyVoice(E,i,tc){
+function applyVoice(E,i,tc,noCrush){
   const s=state.voices[i],n=E.v[i],L=audible(i)?s.lvl*s.lvl*.22:0,m=s.lt;
-  if(n.o.type!==s.wave){
+  if(n.o.type!==s.wave&&E.at==null){
     if(E.offline||E.instant)n.o.type=s.wave;
     else if(!n.sw){n.sw=1;const t=E.ac.currentTime;n.wg.gain.cancelScheduledValues(t);n.wg.gain.setTargetAtTime(0,t,.006);
       setTimeout(()=>{n.o.type=state.voices[i].wave;n.wg.gain.setTargetAtTime(1,E.ac.currentTime,.008);n.sw=0},40)}}
   sv(E,n.o.frequency,E.fit?E.fit.vf[i]:freq(i));sv(E,n.o.detune,E.fit?0:state.beat*SPREAD[i]);sv(E,n.lfo.frequency,E.fit?E.fit.vl[i]:lfoHz(s.lr));
   sv(E,n.amp.gain,m==='vol'?L*(1-s.ld/2):L,tc);sv(E,n.lv.gain,m==='vol'?L*s.ld/2:0,tc);sv(E,n.lp.gain,m==='pitch'?s.ld*50:0);
   if(n.pan){sv(E,n.pan.pan,s.p);sv(E,n.lpn.gain,m==='pan'?s.ld:0)}
-  crushGain(E);
+  if(!noCrush)crushGain(E);
 }
 const GA={
   voices(E){for(let i=0;i<4;i++)applyVoice(E,i)},
@@ -550,22 +601,22 @@ const GA={
     const conn=k=>{if(!E.on[k]){E.rin.connect(E.conv[k]);E.on[k]=true}},disc=k=>{if(E.on[k]){try{E.rin.disconnect(E.conv[k])}catch(e){}E.on[k]=false}};
     clearTimeout(E.rt);
     /* only the reverb in use is connected, so the phone isn't running two */
-    if(spr){sv(E,E.cg[0].gain,0,.12);sv(E,E.cg[1].gain,0,.12);if(E.offline){disc(0);disc(1)}else E.rt=setTimeout(()=>{if(state.rtype==='spring'){disc(0);disc(1)}},900);return}
+    if(spr){sv(E,E.cg[0].gain,0,.12);sv(E,E.cg[1].gain,0,.12);if(E.offline){disc(0);disc(1)}else E.rt=setTimeout(()=>{if(state.rtype==='spring'){disc(0);disc(1)}},settleMs(E,900));return}
     if(E.irType!==t){
       const first=E.irType==null,k=first?E.cur:1-E.cur,old=E.cur;
       E.conv[k].normalize=true;E.conv[k].buffer=makeIR(E.ac,t);conn(k);
       if(first||E.offline){E.cg[k].gain.value=1;E.cg[1-k].gain.value=0;disc(1-k)}
-      else{sv(E,E.cg[k].gain,1,.2);sv(E,E.cg[old].gain,0,.2);E.rt=setTimeout(()=>{if(E.cur!==old)disc(old)},1600)}
+      else{sv(E,E.cg[k].gain,1,.2);sv(E,E.cg[old].gain,0,.2);E.rt=setTimeout(()=>{if(E.cur!==old)disc(old)},settleMs(E,1600))}
       E.cur=k;E.irType=t;
-    }else{const k=E.cur;conn(k);sv(E,E.cg[k].gain,1,.12);sv(E,E.cg[1-k].gain,0,.12);if(!E.offline)E.rt=setTimeout(()=>{if(E.cur===k)disc(1-k)},900)}
+    }else{const k=E.cur;conn(k);sv(E,E.cg[k].gain,1,.12);sv(E,E.cg[1-k].gain,0,.12);if(!E.offline)E.rt=setTimeout(()=>{if(E.cur===k)disc(1-k)},settleMs(E,900))}
   },
   noise(E){
     if(E.ntype!==state.ntype){
       const src=E.ac.createBufferSource(),g=E.ac.createGain();
       src.buffer=noiseBuf(E,state.ntype);src.loop=true;src.connect(g);g.connect(E.nAmp);
-      if(E.ntype==null){g.gain.value=1}else{g.gain.value=0;g.gain.setTargetAtTime(1,E.ac.currentTime,.12)}
+      if(E.ntype==null||E.instant){g.gain.value=1}else{g.gain.value=0;g.gain.setTargetAtTime(1,E.ac.currentTime,Math.max(.12,E.glide||0))}
       src.start(E.ac.currentTime);
-      if(E.nsrc){const o=E.nsrc,t=E.ac.currentTime;o.g.gain.setTargetAtTime(0,t,.12);try{o.s.stop(t+1)}catch(e){}}
+      if(E.nsrc){const o=E.nsrc,t=E.ac.currentTime,tc=E.instant?.005:Math.max(.12,E.glide||0);o.g.gain.setTargetAtTime(0,t,tc);try{o.s.stop(t+Math.max(1,tc*8))}catch(e){}}
       E.nsrc={s:src,g};E.ntype=state.ntype;
     }
     const L=state.nlvl*state.nlvl*.9;
@@ -592,7 +643,7 @@ function wakeOff(){try{if(wake)wake.release()}catch(e){}wake=null}
 function session(){
   try{if(!('mediaSession' in navigator))return;
     const lp=lastMode==='loop'&&!!LE.url;
-    navigator.mediaSession.metadata=new MediaMetadata({title:'BOXODRONE',artist:(state.preset||'Four voices')+(lp?' · loop':'')});
+    navigator.mediaSession.metadata=new MediaMetadata({title:'BOXODRONE',artist:(state.gsq>=0?gName(state.gsq):state.preset||'Four voices')+(lp?' · loop':'')});
     navigator.mediaSession.setActionHandler('play',()=>{lp?playLoop():start()});
     navigator.mediaSession.setActionHandler('pause',()=>{lp?stopLoop():stop()});
     navigator.mediaSession.playbackState=(lp?LE.active:playing)?'playing':'paused';
@@ -910,7 +961,7 @@ function drawLive(){
   for(let k=0;k<n;k++)pts[k]=clamp(buf[s+k*step]*gS*.95,-1.1,1.1);
   frame(pts,1);
 }
-function loopDraw(){if(!ctx||ctx.state!=='running'){raf=0;drawPreview();return}drawLive();distMeter();raf=requestAnimationFrame(loopDraw)}
+function loopDraw(){if(!ctx||ctx.state!=='running'){raf=0;drawPreview();return}scPaint();drawLive();distMeter();raf=requestAnimationFrame(loopDraw)}
 function sizeScope(){dpr=Math.min(2,window.devicePixelRatio||1);CW=cv.clientWidth;CH=cv.clientHeight;cv.width=Math.round(CW*dpr);cv.height=Math.round(CH*dpr);if(!raf)drawPreview()}
 const scopeRO=new ResizeObserver(sizeScope);scopeRO.observe(cv);
 
@@ -962,7 +1013,7 @@ function setLook(id){
   document.querySelectorAll('[data-sec]').forEach(el=>{SECV.forEach(k=>el.style.removeProperty('--'+k));
     const sec=el.dataset.sec,s=L.s&&(L.s[sec]||(sec[0]==='v'&&L.s.v));
     if(s)for(const [k,v] of Object.entries(cssVars(fullSec(s,B))))el.style.setProperty(k,v)});
-  scopeCol={trace:B.trace,grid:rgbaC(B.trace,.14)};
+  scopeCol={trace:B.trace,grid:rgbaC(B.trace,.14)};baseScope=scopeCol;if(easy&&sc.on)scShow(scNow());   /* S006: Easy mode keeps its colour */
   store.set(LOOKK,base);
   document.querySelectorAll('.looks button').forEach(b=>b.classList.toggle('sel',b.dataset.look===base));
   lookNow();if(!raf)drawPreview();
@@ -1017,10 +1068,10 @@ $('#fset').innerHTML='<option value="">Choose a set…</option>'+FS.map(([g,list
 function exactPitch(hz){const x=12*Math.log2(hz/rootHz());if(state.snap==='free')return{st:x,fine:0};const n=Math.round(x);return{st:n,fine:1200*Math.log2(hz/(rootHz()*ratio(n)))}}
 function fsetInfo(){
   const f=FX[curFset],info=$('#fsInfo'),bw=$('#bmWrap');
+  document.querySelectorAll('[data-bm]').forEach(b=>b.classList.toggle('sel',b.dataset.bm===beatMode));   /* S006: also the row in Settings, shown with or without a set */
   if(!f){info.hidden=true;bw.hidden=true;return}
   info.textContent=f.desc+(f.beat?(beatMode==='bin'?' Binaural: each pair is split left and right, so listen on headphones.':' Monaural: the pairs are mixed centre, so the beat works on speakers too.'):'')+(fsShift?' You’ve shifted it from its original frequencies; Back undoes that.':' Beating is set to 0 so the frequencies stay exact.');
   info.hidden=false;bw.hidden=!f.beat;
-  document.querySelectorAll('#bm button').forEach(b=>b.classList.toggle('sel',b.dataset.bm===beatMode));
 }
 function applyFset(id){
   const f=FX[id];if(!f)return;
@@ -1030,6 +1081,7 @@ function applyFset(id){
   f.hz.forEach((h,i)=>{const r=exactPitch(h);state.voices[i].st=r.st;state.voices[i].fine=r.fine});
   remember();if(f.beat)state.voices.forEach((v,i)=>{v.p=beatMode==='bin'?(i%2?1:-1):0});
   if(state.preset){state.preset='';renderPresets()}
+  state.gsq=-1;
   curFset=id;fsShift=false;$('#fset').value=id;syncAll();if(E)applyAll(E);fsetInfo();
   if(LE.url&&!loop.stale){loop.stale=true;uiLoop()}
   clearTimeout(saveT);saveT=setTimeout(()=>store.set(KEY,state),400);schedPlan();
@@ -1077,6 +1129,146 @@ addEventListener('pointercancel',()=>{if(volHeld){volHeld=false;clearTimeout(vol
 function toggleSettings(open){const p=$('#settings'),b=$('#setBtn'),o=open===undefined?p.hidden:open;p.hidden=!o;b.setAttribute('aria-expanded',String(o))}
 document.addEventListener('pointerdown',e=>{if(!$('#settings').hidden&&!e.target.closest('#settings,#setBtn'))toggleSettings(false)},true);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#settings').hidden)toggleSettings(false)});
+/* ---------- S006: Easy mode and its grid of 16 sounds ----------
+   The owner (S005): "Can we build the Easy mode: App name; volume & play; audio graph that changes color (the colors of the
+   grid); the grid (I'm thinking a 4x4 grid with 16 presets, which we can talk about)?"; (S003) "lighter colors are more bright,
+   deeper colors more dark/broody"; (S006) "the grid is exactly what it is made for, holding presets" and "long-pressing a grid
+   square should be a way of saving a preset, I think, for advanced users".
+   Claude's design. Rows run from light and bright (high, open, a major tenth, Plate) to deep and dark (low, filtered saws, a
+   minor triad, Cathedral). Columns run from slow beats to fast ones (Sleep 2 Hz, Meditate 6 Hz, Relax 10 Hz, Focus 16 Hz), from
+   cool muted colours to warm vivid ones, and every slow movement in the sound speeds up with them. Voices 1 and 2 are a pair of
+   pure sine tones a beat apart (binaural: one in each ear; monaural: both centred); voices 3 and 4 are the chord under them. */
+const GCOL=[
+ {n:'Sleep',beat:2,k:0,fl:120,vl:[150,110],sw:12,c:['#d0c8d7','#ac9fbb','#7c6d91','#4f4d85'],nm:['Lilac','Dusk','Night','Midnight']},      /* Violet 2, 4, 6, 7 */
+ {n:'Meditate',beat:6,k:2,fl:80,vl:[95,70],sw:10,c:['#c6dbd7','#7caba6','#40776a','#216051'],nm:['Mist','Lagoon','Tide','Abyss']},         /* Teal 2, 4, 6, 7 */
+ {n:'Relax',beat:10,k:5,fl:50,vl:[55,40],sw:10,c:['#c0d5af','#7ea66e','#508048','#336843'],nm:['Meadow','Willow','Fern','Forest']},        /* Green 2, 4, 6, 7 */
+ {n:'Focus',beat:16,k:7,fl:28,vl:[30,22],sw:8,c:['#efcd97','#d9a571','#a5661f','#855115'],nm:['Morning','Honey','Amber','Ember']}];       /* Ochre 2, Soft ochre 4, Ochre 6, 7 */
+/* r: the root's MIDI note before the column's key (k) is added; v: [semitones above the root, wave, level] for voices 1-4.
+   No harmonic of voices 3 and 4 falls on the beat pair (a saw's second harmonic on the left tone cancelled it by 6.7 dB, measured):
+   the pair sits on the octave over triangles (odd harmonics only), and in the deepest row on the minor third (12/5 of the root) */
+const GROW=[
+ {r:50,v:[[12,'sine',.52],[12,'sine',.52],[0,'triangle',.6],[16,'sine',.42]],cut:1,res:0,fd:0,nt:'white',nl:.12,rt:'plate',sp:.3},
+ {r:45,v:[[12,'sine',.52],[12,'sine',.52],[0,'triangle',.64],[19,'triangle',.4]],cut:.84,res:.08,fd:.1,nt:'pink',nl:.16,rt:'hall',sp:.36},
+ {r:43,v:[[12,'sine',.52],[12,'sine',.52],[0,'triangle',.62],[17,'sawtooth',.4]],cut:.62,res:.1,fd:.16,nt:'pink',nl:.19,rt:'cloud',sp:.4},
+ {r:38,v:[[15,'sine',.52],[15,'sine',.52],[0,'sawtooth',.68],[19,'sawtooth',.38]],cut:.46,res:.12,fd:.2,nt:'brown',nl:.26,rt:'cathedral',sp:.44}];
+/* a loudness trim for each square (amplitude), from measuring all 16 (tests/test_easy_loudness.py): each brought to the median,
+   and the median to -22 LUFS, between the starting sound (Defaults, -20) and the earlier one (-22.3) */
+const GTRIM=[1.662,1.484,1.49,1.556,1.702,1.626,1.516,1.851,1.032,1.321,1.425,1.172,2.069,1.697,1.082,1.706];
+/* the beat pair's balance for each square: how many dB the left tone came out quieter than the right (the reverb's response at
+   each tone differs a little in each ear), measured on the 48 kHz reverb; half is added to the left tone and half taken from the right */
+/* and a lift for the pair where the chord covered it (dB, both tones): in most squares the pair sits 1 to 3 dB under the whole sound;
+   in Amber it sat 8 dB under, in Night 3, Midnight 2.7 and Ember 2.2 (measured), so its beat would be faint */
+const PLIFT=[0,0,0,0,0,0,0,0,2,0,0,7,1.5,0,0,1];
+const PBAL=[2.8,2.0,0.8,-0.4,-3.9,-3.5,2.3,-5.6,2.7,4.3,6.2,0.3,-3.3,5.7,-1.1,3.6];
+const gName=i=>GCOL[i%4].nm[i>>2],gCol=i=>GCOL[i%4].c[i>>2],pairPan=j=>beatMode==='bin'?(j?1:-1):0;
+function gridBuilt(i){
+  const C=GCOL[i%4],R=GROW[i>>2],m=R.r+C.k,s=clone(DEF),tr=Math.sqrt(GTRIM[i]||1),rHz=440*2**((m-69)/12);
+  Object.assign(s,{a4:440,root:((m%12)+12)%12,oct:Math.floor(m/12)-1,snap:'just',beat:0,cut:R.cut,res:R.res,frate:rate2v(1/C.fl),fdepth:R.fd,
+    drive:0,dist:0,dtype:'fuzz',crush:0,space:R.sp,rtype:R.rt,ntype:R.nt,nlvl:R.nl*tr,nroute:'filter',nlr:rate2v(1/C.sw),nld:.55,preset:'',gsq:i});
+  const jr=n=>rHz*JUST[((n%12)+12)%12]*2**Math.floor(n/12);
+  s.voices=R.v.map(([st,wave,lvl],j)=>{const pair=j<2,hz=jr(st)+(j===1?C.beat:0),n=j===1?Math.round(12*Math.log2(hz/rHz)):st;   /* voice 2: the beat above voice 1 */
+    return {st:n,fine:j===1?1200*Math.log2(hz/jr(n)):0,lvl:clamp(lvl*tr*(pair?10**(((j?-1:1)*(PBAL[i]||0)/2+(PLIFT[i]||0))/40):1),0,1),wave,lr:rate2v(1/(pair?C.fl:C.vl[j-2])),ld:pair?0:j===2?.35:.45,lt:'vol',p:pair?pairPan(j):0}});   /* the chord in the centre; the pair gives the width */
+  return s;
+}
+/* the squares you've saved a sound in (a long press), kept on this phone */
+const GK='drone.grid.v1';let gmine=(()=>{const g=store.get(GK);return g&&typeof g==='object'&&!Array.isArray(g)?g:{}})();
+function gridSound(i){const c=gmine[i];if(c&&Array.isArray(c.voices)){const s=merge(c);s.gsq=i;s.preset='';return s}return gridBuilt(i)}
+const MODEK='drone.mode';let easy=store.get(MODEK)!=='adv';
+function setMode(m){easy=m!=='adv';store.set(MODEK,easy?'easy':'adv');document.body.classList.toggle('easy',easy);
+  document.querySelectorAll('[data-mode]').forEach(b=>b.classList.toggle('sel',(b.dataset.mode==='easy')===easy));
+  if(easy)scPaint(true);else scOff();syncHead();syncGrid();if(!raf)drawPreview()}
+const gsqEl=$('#gsq');
+function renderGrid(){
+  gsqEl.innerHTML=Array.from({length:16},(_,i)=>`<button class="sq${gmine[i]?' mine':''}" data-sq="${i}" style="--c:${gCol(i)};--dot:${lumC(gCol(i))>.3?'#1f1d1a':'#f2eee6'}" aria-pressed="false" aria-label="${gName(i)}, ${GCOL[i%4].n}${gmine[i]?', your sound':''}"></button>`).join('');
+  syncGrid();
+}
+function syncGrid(){const g=state.gsq;gsqEl.querySelectorAll('.sq').forEach((b,i)=>b.setAttribute('aria-pressed',String(i===g)));
+  const e=$('#gcap'),C=g>=0?GCOL[g%4]:null;
+  e.textContent=!C?(easy?'Tap a square to listen. Lighter squares sound brighter, deeper ones darker.':''):
+    gmine[g]?gName(g)+' · your sound':`${gName(g)} · ${C.n} · ${C.beat} Hz ${beatMode==='bin'?'binaural beat, for headphones':'monaural beat'}`}
+/* Changing square while the sound plays. The filter, noise, reverb and texture glide over about two seconds; the voices change
+   one at a time (voice 3, then the beat pair, then voice 4): each fades out, takes its new pitch, wave and pan while silent, and
+   fades back in, so the drone never stops and no pitch slides. A change asked for while one is under way waits for it to end */
+let mT=[],mBusy=0,mNext=false,aud=null;
+function freqOf(s,i){const keep=state;state=s;try{return freq(i)}finally{state=keep}}
+const audibleNow=()=>!!(E&&ctx&&ctx.state==='running'&&!LE.active&&E.master.gain.value>.02);   /* still heard, even fading out after Stop */
+function morphReset(){mT.forEach(clearTimeout);mT=[];mBusy=0;mNext=false;aud=null;
+  if(E){const t=ctx.currentTime;E.v.forEach(n=>{n.sw=0;const w=n.wg.gain;w.cancelScheduledValues(t);w.setValueAtTime(1,t)})}}
+function morphTo(from){
+  if(mBusy){mNext=true;return}
+  const to=clone(state),t=ctx.currentTime,ch=[0,1,2,3].map(i=>{const a=from.voices[i],b=to.voices[i];
+    return a.wave!==b.wave||Math.abs(1200*Math.log2(freqOf(to,i)/freqOf(from,i)))>3||Math.abs(a.p-b.p)>.05});
+  aud=to;mBusy=1;
+  E.glide=.6;try{GA.filter(E);GA.color(E);GA.space(E);GA.noise(E);for(let i=0;i<4;i++)if(!ch[i])applyVoice(E,i,undefined,true);crushGain(E)}finally{E.glide=0}
+  const groups=[[2],[0,1],[3]].map(g=>g.filter(i=>ch[i])).filter(g=>g.length);
+  groups.forEach((g,k)=>{const t0=t+k*.6,tS=t0+.42;
+    g.forEach(i=>{const n=E.v[i],w=n.wg.gain;w.cancelScheduledValues(t0);w.setTargetAtTime(0,t0,.08);
+      E.at=tS;try{applyVoice(E,i,undefined,true)}finally{E.at=null}
+      if(n.o.type!==to.voices[i].wave){n.sw=1;mT.push(setTimeout(()=>{n.o.type=to.voices[i].wave;const t1=ctx.currentTime;
+        w.cancelScheduledValues(t1);w.setValueAtTime(w.value,t1);w.setTargetAtTime(1,t1,.28);n.sw=0},Math.max(0,(tS-ctx.currentTime)*1000)+25))}
+      else w.setTargetAtTime(1,tS+.02,.28)})});
+  mT.push(setTimeout(()=>{mBusy=0;aud=null;mT=[];if(mNext){mNext=false;if(audibleNow())morphTo(to);else if(E)applyInstant(E)}},(groups.length*.6+1.4)*1000));
+}
+function playSquare(i,noStart){
+  const from=aud||clone(state),vol=state.vol;
+  remember();clearFset();mute.fill(false);solo.fill(false);syncMS();
+  state=gridSound(i);state.vol=vol;
+  syncAll();renderPresets();
+  if(LE.url&&!loop.stale){loop.stale=true;uiLoop()}
+  clearTimeout(saveT);saveT=setTimeout(()=>store.set(KEY,state),400);schedPlan();
+  scGo(i);if(noStart&&!playing){sc.t0=0;scPaint(true)}   /* nothing will play: show the colour at once */
+  if(audibleNow())morphTo(from);
+  else if(E){morphReset();applyInstant(E)}
+  if(!noStart&&(!playing||ctx.state!=='running'||LE.active))start();else session();
+}
+/* the beat style, from Settings: a grid sound's pair moves to the ears (binaural) or the centre (monaural) */
+function rePair(){const g=state.gsq;syncGrid();if(g<0||gmine[g])return;
+  state.voices[0].p=pairPan(0);state.voices[1].p=pairPan(1);syncVoice(0);syncVoice(1);
+  if(E){E.glide=.4;try{applyVoice(E,0);applyVoice(E,1)}finally{E.glide=0}}
+  clearTimeout(saveT);saveT=setTimeout(()=>store.set(KEY,state),400)}
+/* a long press on a square (or a right-click) opens its menu: save the current sound there, or bring back its own */
+let lp=null,lpFired=false,gmIdx=-1;
+gsqEl.addEventListener('pointerdown',e=>{const b=e.target.closest('.sq');lpFired=false;if(!b||e.button>0)return;
+  if(lp)clearTimeout(lp.t);b.classList.add('hold');
+  lp={b,x:e.clientX,y:e.clientY,t:setTimeout(()=>{lpFired=true;b.classList.remove('hold');lp=null;openGM(+b.dataset.sq)},550)}});
+const lpEnd=()=>{if(lp){clearTimeout(lp.t);lp.b.classList.remove('hold');lp=null}};
+gsqEl.addEventListener('pointermove',e=>{if(lp&&Math.hypot(e.clientX-lp.x,e.clientY-lp.y)>10)lpEnd()});
+['pointerup','pointercancel'].forEach(k=>gsqEl.addEventListener(k,lpEnd));
+gsqEl.addEventListener('contextmenu',e=>{const b=e.target.closest('.sq');if(!b)return;e.preventDefault();lpEnd();if(!lpFired)openGM(+b.dataset.sq)});
+function openGM(i){gmIdx=i;const m=$('#gmenu'),mine=!!gmine[i];
+  $('#gmT').innerHTML=`<i class="sw" style="background:${gCol(i)}"></i>${esc(gName(i))}`;
+  $('#gmP').textContent=mine?'This square holds a sound you saved. Save the current sound over it, or bring back '+gName(i)+'’s own sound.':
+    'Save the current sound in this square? It takes the place of '+gName(i)+'’s own sound, which you can bring back here later.';
+  m.querySelector('[data-gm=restore]').hidden=!mine;m.hidden=false;m.querySelector('[data-gm=save]').focus()}
+function closeGM(){$('#gmenu').hidden=true;gmIdx=-1}
+function gridMenu(a){const i=gmIdx;closeGM();if(i<0||a==='cancel')return;
+  if(a==='save'){gmine[i]=Object.assign(clone(state),{gsq:i,preset:''});store.set(GK,gmine);state.gsq=i;store.set(KEY,state);renderGrid();say('Saved in '+gName(i));return}
+  if(a==='restore'){delete gmine[i];store.set(GK,gmine);renderGrid();if(state.gsq===i)playSquare(i,!playing);say(gName(i)+' restored')}}
+document.addEventListener('pointerdown',e=>{if(!$('#gmenu').hidden&&!e.target.closest('#gmenu'))closeGM()},true);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#gmenu').hidden)closeGM()});
+/* The graph's colour (the owner: "the graph morphs between all the colors of the grid randomly, maybe at the speed of a chosen LFO
+   (maybe the filter LFO or...?)"). While Easy mode plays, it moves to a random square's colour once per cycle of the filter's LFO,
+   in OKLab, so the blends stay clean. The plate takes a dark shade of the colour and the line a light one, so the line always reads
+   and the graph stays calm at night. Tapping a square brings the graph to that square's colour first */
+const scopeEl=$('.scope');let baseScope=null,sc={a:null,b:null,t0:0,d:1,j:-1,last:0,on:false};
+const s2l=c=>{c/=255;return c<=.04045?c/12.92:((c+.055)/1.055)**2.4},l2s=c=>Math.round(clamp(c<=.0031308?12.92*c:1.055*c**(1/2.4)-.055,0,1)*255);
+function oklab(h){const [r,g,b]=hx(h).map(s2l),l=Math.cbrt(.4122214708*r+.5363325363*g+.0514459929*b),m=Math.cbrt(.2119034982*r+.6806995451*g+.1073969566*b),s=Math.cbrt(.0883024619*r+.2817188376*g+.6299787005*b);
+  return [.2104542553*l+.793617785*m-.0040720468*s,1.9779984951*l-2.428592205*m+.4505937099*s,.0259040371*l+.7827717662*m-.808675766*s]}
+function okHex([L,a,b]){const l=(L+.3963377774*a+.2158037573*b)**3,m=(L-.1055613458*a-.0638541728*b)**3,s=(L-.0894841775*a-1.291485548*b)**3;
+  return '#'+[4.0767416621*l-3.3077115913*m+.2309699292*s,-1.2684380046*l+2.6097574011*m-.3413193965*s,-.0041960863*l-.7034186147*m+1.707614701*s].map(x=>l2s(x).toString(16).padStart(2,'0')).join('')}
+function tints([L,a,b]){const C=Math.hypot(a,b),h=Math.atan2(b,a),k=(L2,C2)=>okHex([L2,C2*Math.cos(h),C2*Math.sin(h)]);
+  return {plate:k(.19+.12*L,Math.min(C*.55,.045)),trace:k(Math.max(.84,L+.04),Math.min(C*1.1,.1))}}
+const scNow=()=>{if(!sc.a)return null;const p=clamp((performance.now()/1000-sc.t0)/sc.d,0,1),u=p*p*(3-2*p);return sc.a.map((x,k)=>x+(sc.b[k]-x)*u)};
+function scShow(c){const t=tints(c);scopeEl.style.setProperty('--plate',t.plate);scopeEl.style.setProperty('--trace',t.trace);scopeCol={trace:t.trace,grid:rgbaC(t.trace,.14)};sc.on=true}
+function scPaint(force){if(!easy)return;
+  if(!sc.a||force&&!sc.on){const j=state.gsq>=0?state.gsq:sc.j>=0?sc.j:6;sc.j=j;sc.a=sc.b=oklab(gCol(j));sc.t0=0;sc.d=1}
+  const now=performance.now()/1000;
+  if(playing&&ctx&&ctx.state==='running'&&now-sc.t0>=sc.d){sc.a=sc.b;let j;do j=Math.floor(Math.random()*16);while(j===sc.j);
+    sc.j=j;sc.b=oklab(gCol(j));sc.t0=now;sc.d=clamp(1/lfoHz(state.frate),12,180)}
+  if(!force&&now-sc.last<.1)return;sc.last=now;scShow(scNow())}
+function scGo(i){if(!easy)return;const c=scNow();sc.a=c||oklab(gCol(i));sc.b=oklab(gCol(i));sc.j=i;sc.t0=performance.now()/1000;sc.d=2.5;
+  scPaint(true);if(!raf)drawPreview()}
+function scOff(){if(!sc.on)return;scopeEl.style.removeProperty('--plate');scopeEl.style.removeProperty('--trace');if(baseScope)scopeCol=baseScope;sc.on=false}
 function renderVoices(){
   voicesEl.innerHTML=[0,1,2,3].map(i=>`<article class="voice" data-sec="v${i+1}">
     <div class="vh"><div><h3><button class="foldt" data-fold="v${i+1}" aria-expanded="true">Voice ${i+1}</button></h3><div class="ms"><button class="msb" data-mute="${i}" aria-pressed="false" aria-label="Mute voice ${i+1}">M</button><button class="msb" data-solo="${i}" aria-pressed="false" aria-label="Solo voice ${i+1}">S</button></div></div><div class="note"><b id="v${i}-n"></b><span><span id="v${i}-i"></span> · ${numIn(`v${i}-hz`,`Voice ${i+1} frequency in hertz, or a note like A3`)} Hz</span></div></div>
@@ -1131,7 +1323,7 @@ function syncMS(){for(let i=0;i<4;i++){const c=voicesEl.children[i];if(!c)contin
 /* a short fade (time constant 15 ms) so muting never clicks; a loop already made keeps what it recorded */
 function toggleMS(arr,i){arr[i]=!arr[i];syncMS();if(E)for(let j=0;j<4;j++)applyVoice(E,j,.015);if(LE.url&&!loop.stale){loop.stale=true;uiLoop()}}
 function syncHead(){
-  $('#chord').textContent=state.voices.filter(v=>v.lvl>.02).map(v=>noteName(v.st)).join(' ')||'All voices silent';
+  $('#chord').textContent=easy&&state.gsq>=0?gName(state.gsq):state.voices.filter(v=>v.lvl>.02).map(v=>noteName(v.st)).join(' ')||'All voices silent';
   $('#rootHz').textContent=NOTES[state.root]+state.oct+' · '+rootHz().toFixed(1)+' Hz';
   txt('a4',String(Math.round(state.a4*100)/100));
   const sel=(q,k,v)=>document.querySelectorAll(q).forEach(b=>b.classList.toggle('sel',b.dataset[k]===v));
@@ -1142,7 +1334,7 @@ function syncAll(){
   for(const id in G)syncG(id);
   $('#root').value=state.root;$('#oct').value=state.oct;
   for(let i=0;i<4;i++)syncVoice(i);
-  syncHead();if(!raf)drawPreview();
+  syncHead();syncGrid();if(!raf)drawPreview();
 }
 function ui(){
   const lp=LE.active,paused=playing&&ctx&&ctx.state!=='running';
@@ -1155,6 +1347,7 @@ function say(t){$('#status').textContent=t;clearTimeout(msgT);msgT=setTimeout(()
 function dirty(){
   remember();
   if(state.preset){state.preset='';renderPresets()}
+  if(state.gsq>=0){state.gsq=-1;syncGrid();syncHead()}   /* S006: a changed sound is no longer the square's */
   if(LE.url&&!loop.stale){loop.stale=true;uiLoop()}
   clearTimeout(saveT);saveT=setTimeout(()=>store.set(KEY,state),400);
   if(!raf)drawPreview();schedPlan();
@@ -1168,7 +1361,7 @@ function setPitch(i,st,fine,exact,keepSet){
   state.voices[i].st=st;state.voices[i].fine=fine||0;syncVoice(i);syncHead();voiceApply(i);dirty();
 }
 function load(p){
-  remember();clearFset();state=merge(Object.assign(clone(p.s),{vol:state.vol}));state.preset=p.name;
+  remember();clearFset();state=merge(Object.assign(clone(p.s),{vol:state.vol}));state.preset=p.name;state.gsq=-1;
   syncAll();if(E)applyAll(E);renderPresets();store.set(KEY,state);session();
   if(LE.url){loop.stale=true;uiLoop()}
   schedPlan();
@@ -1243,7 +1436,10 @@ function press(b){
   if(b.id==='mk'){makeLoop();return}
   if(b.id==='lp'){if(LE.active)stopLoop();else playLoop();return}
   if(d.end){endMode=d.end;store.set(ENDK,endMode);if(LE.url&&(endMode==='once')!==loop.once)loop.stale=true;uiLoop();return}
-  if(d.bm){beatMode=d.bm;store.set(BMK,beatMode);if(curFset&&FX[curFset].beat)applyFset(curFset);else fsetInfo();return}
+  if(d.bm){beatMode=d.bm;store.set(BMK,beatMode);if(curFset&&FX[curFset].beat)applyFset(curFset);else{fsetInfo();rePair()}return}
+  if(d.sq){if(lpFired){lpFired=false;return}const i=+d.sq;playSquare(i);say(gName(i));return}   /* S006: the grid */
+  if(d.mode){setMode(d.mode);return}
+  if(d.gm){gridMenu(d.gm);return}
   if(d.o){const i=+d.v,v=state.voices[i];setPitch(i,v.st+12*(+d.o),v.fine,true,true);return}
   if(d.len||d.fit){if(d.fit&&loopLen>360)return;loopLen=d.fit?bestLen():+d.len;store.set(LOOPK,loopLen);if(LE.url&&loopLen!==loop.reqT)loop.stale=true;renderPlan();uiLoop();if(d.fit)say('Loop length '+fLen(loopLen));return}
   if(b.id==='setBtn'){toggleSettings();return}
@@ -1268,12 +1464,23 @@ document.addEventListener('visibilitychange',()=>{
   if(document.visibilityState==='visible'&&playing){wakeOn();if(ctx&&ctx.state!=='running'){fadeBack();const r=ctx.resume();if(r&&r.catch)r.catch(()=>{})}ui()}
 });
 window.droneDebug=()=>{let pk=0;if(E){const b=new Float32Array(E.an.fftSize);E.an.getFloatTimeDomainData(b);for(const x of b)pk=Math.max(pk,Math.abs(x))}
-  return{ctx:ctx&&ctx.state,sr:ctx&&ctx.sampleRate,playing,peak:pk,f0:E?E.v[0].o.frequency.value:0,lfo0:E?E.v[0].lfo.frequency.value:0,wet:E?E.wet.gain.value:0,master:E?E.master.gain.value:0,state,loop:{state:loop.state,len:loop.len,T:loop.T,once:loop.once,stale:loop.stale,fileLen:loop.fileLen,aac:loop.aac},LE:{err:LE.err,active:LE.active,isLoop:LE.isLoop,url:LE.url.slice(0,5),t:LE.el?LE.el.currentTime:0,dur:LE.el?LE.el.duration:0,paused:LE.el?LE.el.paused:null,loopAttr:LE.el?LE.el.loop:null},melMode,melPaused:mel?mel.paused:null,outOn:E&&E.outOn,hist:hist.length,fset:curFset,fsShift}};
+  return{ctx:ctx&&ctx.state,sr:ctx&&ctx.sampleRate,playing,peak:pk,f0:E?E.v[0].o.frequency.value:0,lfo0:E?E.v[0].lfo.frequency.value:0,wet:E?E.wet.gain.value:0,master:E?E.master.gain.value:0,state,loop:{state:loop.state,len:loop.len,T:loop.T,once:loop.once,stale:loop.stale,fileLen:loop.fileLen,aac:loop.aac},LE:{err:LE.err,active:LE.active,isLoop:LE.isLoop,url:LE.url.slice(0,5),t:LE.el?LE.el.currentTime:0,dur:LE.el?LE.el.duration:0,paused:LE.el?LE.el.paused:null,loopAttr:LE.el?LE.el.loop:null},melMode,melPaused:mel?mel.paused:null,outOn:E&&E.outOn,hist:hist.length,fset:curFset,fsShift,mode:easy?'easy':'adv',gsq:state.gsq,morph:mBusy,mine:Object.keys(gmine),plate:scopeEl.style.getPropertyValue('--plate'),trace:scopeEl.style.getPropertyValue('--trace'),wg:E?E.v.map(n=>+n.wg.gain.value.toFixed(3)):null,pans:E?E.v.map(n=>n.pan?+n.pan.pan.value.toFixed(2):0):null,freqs:E?E.v.map(n=>+n.o.frequency.value.toFixed(2)):null,types:E?E.v.map(n=>n.o.type):null}};
+/* S006, for the tests: the current sound's loudness, rendered offline (as a loop is) for len seconds, K-weighted as in
+   ITU-R BS.1770 (a high shelf at 1.5 kHz and a high-pass at 38 Hz), both channels summed; LUFS without gating */
+window.droneLoud=async len=>{const r=await renderRaw(len||160,true),B=r.buf,sr=B.sampleRate,P=r.P,N=r.pl.Ls,cs=Math.cos,sn=Math.sin,PI=Math.PI;
+  const shelf=(()=>{const A=10**(4/40),w=2*PI*1500/sr,al=sn(w)/(2/Math.SQRT2),q=2*Math.sqrt(A)*al;return[A*((A+1)+(A-1)*cs(w)+q),-2*A*((A-1)+(A+1)*cs(w)),A*((A+1)+(A-1)*cs(w)-q),(A+1)-(A-1)*cs(w)+q,2*((A-1)-(A+1)*cs(w)),(A+1)-(A-1)*cs(w)-q]})();
+  const hp=(()=>{const w=2*PI*38/sr,al=sn(w)/(2*.5);return[(1+cs(w))/2,-(1+cs(w)),(1+cs(w))/2,1+al,-2*cs(w),1-al]})();
+  const bq=(x,c)=>{const [b0,b1,b2,a0,a1,a2]=c,y=new Float32Array(x.length);let x1=0,x2=0,y1=0,y2=0;for(let i=0;i<x.length;i++){const v=(b0*x[i]+b1*x1+b2*x2-a1*y1-a2*y2)/a0;x2=x1;x1=x[i];y2=y1;y1=v;y[i]=v}return y};
+  let ms=0;const rms=[];for(let ch=0;ch<2;ch++){const x=B.getChannelData(ch).subarray(P,P+N),y=bq(bq(x,shelf),hp);let s=0,u=0;for(let i=0;i<N;i++){s+=y[i]*y[i];u+=x[i]*x[i]}ms+=s/N;rms.push(Math.sqrt(u/N))}
+  /* and each beat tone's level in each ear (Goertzel), in dB: voice 1's and voice 2's frequencies, left and right */
+  const gz=(x,f)=>{const w=2*PI*f/sr,c=2*cs(w);let s1=0,s2=0;for(let i=0;i<x.length;i++){const s=x[i]+c*s1-s2;s2=s1;s1=s}return 10*Math.log10((s1*s1+s2*s2-c*s1*s2)/(x.length*x.length)*4+1e-20)};
+  const vf=[0,1].map(i=>r.pl.vf?r.pl.vf[i]:freq(i)),tone=vf.map(f=>[0,1].map(ch=>+gz(B.getChannelData(ch).subarray(P,P+N),f).toFixed(1)));
+  return{lufs:-.691+10*Math.log10(ms||1e-12),rms,len:N/sr,vf,tone}};
 window.droneSeamCheck=async(len,raw)=>{const r=await renderRaw(len||60,raw),A=r.buf.getChannelData(0),P=r.P,Ls=r.pl.Ls;let d=0,s=0,n=0;for(let i=0;i<r.X;i++)d=Math.max(d,Math.abs(A[P+i]-A[P+Ls+i]));for(let i=0;i<Ls;i+=11){s+=A[P+i]**2;n++}return{maxDiff:d,rms:Math.sqrt(s/n),L:r.pl.L}};
 
 function boot(data){
   state=merge(data&&data.voices?data:store.get(KEY));
-  renderVoices();setLook(store.get(LOOKK));setType();renderPresets();syncAll();ui();uiLoop();renderPlan();fsetInfo();lastSnap=snap();
+  renderVoices();renderGrid();setLook(store.get(LOOKK));setType();renderPresets();syncAll();setMode(easy?'easy':'adv');ui();uiLoop();renderPlan();fsetInfo();lastSnap=snap();
   window.claude?.hot?.snapshot?.(()=>state);
 }
 window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});

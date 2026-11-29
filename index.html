@@ -532,6 +532,7 @@ function session(){
   }catch(e){}
 }
 function start(){
+  const wasPaused=!!(playing&&ctx&&ctx.state!=='running');   /* S005: the phone had paused the sound */
   ensureCtx();
   if(LE.active)stopLoop();liveOut(true);lastMode='live';
   keepAlive();
@@ -540,7 +541,7 @@ function start(){
   /* starting from silence: settle every setting instantly, then bring the drone in over 2 s and the reverb in more slowly over 4.5 s */
   if(fromSilence){applyInstant(E);const w=E.wet.gain,wt=state.space*1.1;w.cancelScheduledValues(t);w.setValueAtTime(0,t);w.linearRampToValueAtTime(wt*.2,t+2);w.linearRampToValueAtTime(wt,t+4.5)}
   playing=true;
-  p.cancelScheduledValues(t);p.setValueAtTime(p.value,t);p.linearRampToValueAtTime(state.vol**2,t+2);
+  p.cancelScheduledValues(t);p.setValueAtTime(wasPaused?0:p.value,t);p.linearRampToValueAtTime(state.vol**2,t+2);
   wakeOn();session();if(!raf)loopDraw();ui();uiLoop();
 }
 function stop(){
@@ -623,10 +624,15 @@ function ensureCtx(){
   claimSession();
   if(!ctx){const AC=window.AudioContext||window.webkitAudioContext;try{ctx=new AC({latencyHint:'playback'})}catch(e){ctx=new AC()}
     E=graph(ctx);E.an=ctx.createAnalyser();E.an.fftSize=2048;E.out.connect(E.an);E.outOn=true;E.an.connect(ctx.destination);
-    ctx.onstatechange=()=>{ui();if(ctx.state==='running'&&!raf)loopDraw()};applyInstant(E)}
+    ctx.onstatechange=()=>{if(playing&&ctx.state!=='running')fadeBack();ui();if(ctx.state==='running'&&!raf)loopDraw()};applyInstant(E)}
   const r=ctx.resume();if(r&&r.catch)r.catch(()=>{});
 }
 function keepAlive(){media();if(melMode!=='silent'||mel.dataset.sr!==String(ctx.sampleRate)){mel.src=getSilent();mel.dataset.sr=String(ctx.sampleRate);melMode='silent'}mel.loop=true;playEl().catch(()=>{})}
+/* S005: the phone paused the sound while it played (another app's sound, a call, an AirPod taken out). Its clock stops,
+   so the volume is set to silence and the 2 s fade-in of a fresh Play is scheduled from that moment: however the sound
+   comes back (Resume, the page coming back into view, the phone resuming on its own), it fades in instead of jumping
+   back at full volume, which the owner heard as an occasional pop at start-up, in the AirPods. */
+function fadeBack(){if(!E)return;const t=ctx.currentTime,p=E.master.gain;p.cancelScheduledValues(t);p.setValueAtTime(0,t);p.linearRampToValueAtTime(state.vol**2,t+2)}
 function liveOut(on){if(!E)return;if(on&&!E.outOn){E.out.connect(E.an);E.outOn=true}else if(!on&&E.outOn){try{E.out.disconnect(E.an)}catch(e){}E.outOn=false}}
 function idle(){clearTimeout(stopTimer);stopTimer=setTimeout(()=>{if(!playing&&ctx){ctx.suspend().catch(()=>{});if(melMode==='silent')try{mel.pause()}catch(e){}}},1700)}
 
@@ -1170,7 +1176,7 @@ function press(b){
   }
 }
 document.addEventListener('visibilitychange',()=>{
-  if(document.visibilityState==='visible'&&playing){wakeOn();if(ctx&&ctx.state!=='running'){const r=ctx.resume();if(r&&r.catch)r.catch(()=>{})}ui()}
+  if(document.visibilityState==='visible'&&playing){wakeOn();if(ctx&&ctx.state!=='running'){fadeBack();const r=ctx.resume();if(r&&r.catch)r.catch(()=>{})}ui()}
 });
 window.droneDebug=()=>{let pk=0;if(E){const b=new Float32Array(E.an.fftSize);E.an.getFloatTimeDomainData(b);for(const x of b)pk=Math.max(pk,Math.abs(x))}
   return{ctx:ctx&&ctx.state,sr:ctx&&ctx.sampleRate,playing,peak:pk,f0:E?E.v[0].o.frequency.value:0,lfo0:E?E.v[0].lfo.frequency.value:0,wet:E?E.wet.gain.value:0,master:E?E.master.gain.value:0,state,loop:{state:loop.state,len:loop.len,T:loop.T,once:loop.once,stale:loop.stale,fileLen:loop.fileLen,aac:loop.aac},LE:{err:LE.err,active:LE.active,isLoop:LE.isLoop,url:LE.url.slice(0,5),t:LE.el?LE.el.currentTime:0,dur:LE.el?LE.el.duration:0,paused:LE.el?LE.el.paused:null,loopAttr:LE.el?LE.el.loop:null},melMode,melPaused:mel?mel.paused:null,outOn:E&&E.outOn,hist:hist.length,fset:curFset,fsShift}};

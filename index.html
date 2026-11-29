@@ -249,7 +249,7 @@ input.long::-moz-range-thumb{width:26px;height:38px;border-radius:5px;background
       <details class="fold" id="lookFold"><summary><h2>Look</h2><span id="lookNow"></span></summary>
       <span class="lgrp">Light or dark follows your phone’s setting</span>
       <div class="opts looks" id="looksZ" role="group" aria-label="Looks"></div>
-      <div class="row typ" id="pbDarkRow" hidden><span class="lbl">Dark panels</span><div class="seg sm" id="pbDarkSeg" role="group" aria-label="Patchbay panels in dark mode"><button data-pbd="bright">Bright</button><button data-pbd="deep">Deep</button></div></div>
+      <div class="row typ" id="pbDarkRow" hidden><span class="lbl">Dark panels</span><div class="seg sm" id="pbDarkSeg" role="group" aria-label="Haus panels in dark mode"><button data-pbd="bright">Bright</button><button data-pbd="deep">Deep</button></div></div>
       </details>
     </section>
   </aside>
@@ -854,12 +854,12 @@ const BK=['bg','card','edge','dash','ink','mute','acc','track','plate','trace','
    The other 17 (Olive … Studio black) were removed at the owner's request. h:1 marks a dark version (no button of its own) */
 const LOOKS=[
  {id:'ink',name:'Ivory black',b:['#f4f1ea','#faf8f3','#dddad1','#aeaaa0','#1f1e1b','#67645c','#2b2926','#e4e0d6','#2b2926','#f2efe7','#f7f4ee','#c0442b']},
- {id:'patchbay',name:'Patchbay',m:1,sw:['#df8c78','#95b4c2','#abc698','#f1cd76'],b:['#ebe7de','#f4f1ea','#cfc9bc','#a39c8c','#1f1d1a','#5e594f','#2a2826','#dcd6ca','#23221f','#f1ede4','#f4f1ea','#c9452f'],
+ {id:'patchbay',name:'Haus',m:1,sw:['#df8c78','#95b4c2','#abc698','#f1cd76'],b:['#ebe7de','#f4f1ea','#cfc9bc','#a39c8c','#1f1d1a','#5e594f','#2a2826','#dcd6ca','#23221f','#f1ede4','#f4f1ea','#c9452f'],
   s:{lock:{card:'#df8c78',acc:'#2b1f19'},v:{card:'#95b4c2',acc:'#303554'},filter:{card:'#abc698',acc:'#181e12'},grit:{card:'#efc1bd',acc:'#2b1f19'},noise:{card:'#ada8b7',acc:'#303554'},space:{card:'#f1cd76',acc:'#262015'},look:{card:'#403c3a',acc:'#f7f6ef'}}},
  {id:'ink_dark',name:'Ivory black',h:1,d:1,b:['#161513','#1f1d1a','#34322d','#5f5c54','#f1ede4','#a7a399','#ece8de','#2d2b27','#0e0d0b','#f2efe7','#161513','#d4573d']},
- {id:'pb_dark_bright',name:'Patchbay',h:1,m:1,d:1,sw:['#e9c64b','#a9c8d6','#8cb58f','#b84a37'],b:['#161513','#211f1c','#38352f','#615d54','#efebe2','#a8a296','#ebe7de','#2f2d29','#0e0d0b','#f1ede4','#161513','#d04a33'],
+ {id:'pb_dark_bright',name:'Haus',h:1,m:1,d:1,sw:['#e9c64b','#a9c8d6','#8cb58f','#b84a37'],b:['#161513','#211f1c','#38352f','#615d54','#efebe2','#a8a296','#ebe7de','#2f2d29','#0e0d0b','#f1ede4','#161513','#d04a33'],
   s:{lock:{card:'#e9c64b',acc:'#2a2410'},v:{card:'#a9c8d6',acc:'#17313d'},filter:{card:'#8cb58f',acc:'#142a18'},grit:{card:'#3a3733',acc:'#e9c64b'},noise:{card:'#b9a7c9',acc:'#2d2238'},space:{card:'#b84a37',acc:'#fff1e8'},look:{card:'#3a3733',acc:'#d9d3c6'}}},
- {id:'pb_dark_deep',name:'Patchbay',h:1,m:1,d:1,sw:['#a8871f','#3d6476','#41684a','#8a3424'],b:['#161513','#211f1c','#38352f','#615d54','#efebe2','#a8a296','#ebe7de','#2f2d29','#0e0d0b','#f1ede4','#161513','#d04a33'],
+ {id:'pb_dark_deep',name:'Haus',h:1,m:1,d:1,sw:['#a8871f','#3d6476','#41684a','#8a3424'],b:['#161513','#211f1c','#38352f','#615d54','#efebe2','#a8a296','#ebe7de','#2f2d29','#0e0d0b','#f1ede4','#161513','#d04a33'],
   s:{lock:{card:'#a8871f',acc:'#fff4d6'},v:{card:'#3d6476',acc:'#e6f2f7'},filter:{card:'#41684a',acc:'#e9f4ea'},grit:{card:'#2c2a27',acc:'#e9c64b'},noise:{card:'#5b4b6b',acc:'#efe6f7'},space:{card:'#8a3424',acc:'#fff1e8'},look:{card:'#2c2a27',acc:'#d9d3c6'}}}
 ];
 function fullSec(s,B){
@@ -875,7 +875,8 @@ function cssVars(o){const v={};for(const k in o)v['--'+(k==='acc'?'green':k==='l
 const SECV=['card','edge','dash','ink','mute','green','track','on','knob','tick','tick2','caret'];
 const swatch=L=>L.m?`background:conic-gradient(${L.sw[0]} 0 25%,${L.sw[1]} 0 50%,${L.sw[2]} 0 75%,${L.sw[3]} 0)`:`background:linear-gradient(135deg,${L.b[6]} 0 50%,${L.b[0]} 50%)`;
 $('#looksZ').innerHTML=LOOKS.filter(l=>!l.h).map(l=>`<button data-look="${l.id}"><i class="sw" style="${swatch(l)}"></i>${l.name}</button>`).join('');
-/* light or dark follows the phone; Patchbay's dark version has bright or deep panels (the owner's choice, remembered) */
+/* light or dark follows the phone; Haus's dark version has bright or deep panels (the owner's choice, remembered).
+   S005: the look shown as Patchbay is named Haus (the owner: "Call it Haus for now"); its stored id stays 'patchbay'. */
 const PBK='drone.pbdark',BASE=['ink','patchbay'],darkMQ=window.matchMedia?matchMedia('(prefers-color-scheme: dark)'):null;
 let pbDark=store.get(PBK)==='deep'?'deep':'bright';
 const isDark=()=>!!(darkMQ&&darkMQ.matches),lookBase=()=>{const id=store.get(LOOKK);return BASE.includes(id)?id:'ink'};

@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>BOXODRONE</title>
+<link rel="apple-touch-icon" href="apple-touch-icon.png"><!-- S007: the Home Screen icon, option 7 "Haus" (the owner: "#7 for the home screen"), a file beside this page -->
 <script>document.documentElement.dataset.type='glacial'/* S003: Glacial Indifference only; the owner dropped Garamond */</script>
 <style>
 /* VOICE quiet, elegant instrument; asked for Garamond, a simple green and off-white
@@ -101,6 +102,7 @@ body.on .led{background:var(--verm);box-shadow:0 0 0 2px rgba(184,67,44,.3);anim
 .fig canvas{position:absolute;inset:0;width:100%;height:100%;color:var(--trace);border:0 solid var(--grid)}
 .strip{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 14px;padding:9px 14px;border-top:1px solid color-mix(in srgb,var(--trace) 18%,transparent);font-size:16px;color:color-mix(in srgb,var(--trace) 84%,transparent)}
 #chord{color:var(--trace);font-weight:600;word-spacing:.3em}
+.scope.tint .strip{color:var(--trace)}   /* S007: on the grid's colours the status reads at full strength */
 .tools{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding-top:12px}
 .tools .chips{flex:1;padding-top:0}
 @media(max-width:899px){.tools .chips{flex-basis:100%}}/* S003: saved sounds on their own line, so Save is never off the edge */
@@ -288,6 +290,13 @@ input.long::-moz-range-thumb{width:26px;height:38px;border-radius:5px;background
   </div>
 
   <aside class="side">
+    <section class="panel" data-sec="grit">
+      <h2><button class="foldt" data-fold="grit" aria-expanded="true">Texture</button></h2>
+      <div class="ctl"><div class="lab"><label for="drive">Drive</label><input class="num" id="drive-o" type="text" inputmode="decimal" aria-label="Drive amount"></div><input type="range" id="drive" min="0" max="1" step="0.001"></div>
+      <div class="ctl"><div class="lab"><label for="dist">Distortion</label><input class="num" id="dist-o" type="text" inputmode="decimal" aria-label="Distortion amount"></div><input type="range" id="dist" min="0" max="1" step="0.001"></div>
+      <div class="row typ"><span class="lbl">Character</span><div class="seg sm" id="dtype" role="group" aria-label="Distortion character"><button data-dt="fuzz">Fuzz</button><button data-dt="fold">Fold</button></div></div>
+      <div class="ctl"><div class="lab"><label for="crush">Crush</label><input class="num" id="crush-o" type="text" inputmode="decimal" aria-label="Crush bit depth"></div><input type="range" id="crush" min="0" max="1" step="0.001"></div>
+    </section>
     <section class="panel" data-sec="filter">
       <h2><button class="foldt" data-fold="filter" aria-expanded="true">Filter</button></h2>
       <div class="ctl"><div class="lab"><label for="cut">Cutoff</label><input class="num" id="cut-o" type="text" inputmode="decimal" aria-label="Cutoff value"></div><input type="range" id="cut" min="0" max="1" step="0.001"></div>
@@ -296,13 +305,6 @@ input.long::-moz-range-thumb{width:26px;height:38px;border-radius:5px;background
         <div class="ctl"><div class="lab"><label for="frate">LFO rate</label><input class="num" id="frate-o" type="text" aria-label="Filter LFO rate, seconds per cycle or hertz"></div><input type="range" id="frate" min="0" max="1" step="0.001"></div>
         <div class="ctl"><div class="lab"><label for="fdepth">Sweep</label><input class="num" id="fdepth-o" type="text" inputmode="decimal" aria-label="Sweep in octaves"></div><input type="range" id="fdepth" min="0" max="1" step="0.001"></div>
       </div>
-    </section>
-    <section class="panel" data-sec="grit">
-      <h2><button class="foldt" data-fold="grit" aria-expanded="true">Texture</button></h2>
-      <div class="ctl"><div class="lab"><label for="drive">Drive</label><input class="num" id="drive-o" type="text" inputmode="decimal" aria-label="Drive amount"></div><input type="range" id="drive" min="0" max="1" step="0.001"></div>
-      <div class="ctl"><div class="lab"><label for="dist">Distortion</label><input class="num" id="dist-o" type="text" inputmode="decimal" aria-label="Distortion amount"></div><input type="range" id="dist" min="0" max="1" step="0.001"></div>
-      <div class="row typ"><span class="lbl">Character</span><div class="seg sm" id="dtype" role="group" aria-label="Distortion character"><button data-dt="fuzz">Fuzz</button><button data-dt="fold">Fold</button></div></div>
-      <div class="ctl"><div class="lab"><label for="crush">Crush</label><input class="num" id="crush-o" type="text" inputmode="decimal" aria-label="Crush bit depth"></div><input type="range" id="crush" min="0" max="1" step="0.001"></div>
     </section>
     <section class="panel" data-sec="space">
       <h2><button class="foldt" data-fold="space" aria-expanded="true">Space</button></h2>
@@ -513,7 +515,8 @@ function graph(ac){
   const c=E.comp;c.threshold.value=-14;c.knee.value=10;c.ratio.value=8;c.attack.value=.005;c.release.value=.3;
   E.master.gain.value=0;E.cg[0].gain.value=0;E.cg[1].gain.value=0;
   E.flfo.connect(E.flg);E.flg.connect(E.filter.detune);
-  E.mix.connect(E.filter);E.filter.connect(E.pre);E.pre.connect(E.shape);E.shape.connect(E.post);E.post.connect(E.fPre);E.fPre.connect(E.fSh);E.fSh.connect(E.fPost);E.fPost.connect(E.dMk);E.post.connect(E.oPre);E.oPre.connect(E.oSh);E.oSh.connect(E.oPost);E.oPost.connect(E.dMk);E.dMk.connect(E.cPre);E.cPre.connect(E.crush);E.crush.connect(E.cPost);E.cPost.connect(E.fx);
+  /* S007: Texture before the Filter (the owner: "I did mean Filter after"), so the Filter smooths what Drive, Distortion and Crush add */
+  E.mix.connect(E.pre);E.pre.connect(E.shape);E.shape.connect(E.post);E.post.connect(E.fPre);E.fPre.connect(E.fSh);E.fSh.connect(E.fPost);E.fPost.connect(E.dMk);E.post.connect(E.oPre);E.oPre.connect(E.oSh);E.oSh.connect(E.oPost);E.oPost.connect(E.dMk);E.dMk.connect(E.cPre);E.cPre.connect(E.crush);E.crush.connect(E.cPost);E.cPost.connect(E.filter);E.filter.connect(E.fx);
   E.fx.connect(E.dry);E.fx.connect(E.rin);
   for(let k=0;k<2;k++){E.conv[k].connect(E.cg[k]);E.cg[k].connect(E.rv)}
   E.rv.connect(E.wet);
@@ -529,7 +532,7 @@ function graph(ac){
   const sIn=g(),sat=ac.createWaveShaper(),sOut=g();sIn.gain.value=.5;sat.curve=softClip();sOut.gain.value=2;
   E.comp.connect(sIn);sIn.connect(sat);sat.connect(sOut);E.out=sOut;
   E.nLfo.connect(E.nLv);E.nLv.connect(E.nAmp.gain);E.nAmp.connect(E.nToMix);E.nToMix.connect(E.mix);E.nAmp.connect(E.nToFx);E.nToFx.connect(E.fx);
-  const t=ac.currentTime;
+  const t=ac.currentTime;E.t0=t;   /* S007: when the LFOs start, so the graph can follow the filter LFO's phase */
   for(let i=0;i<4;i++){
     const os=o(),wg=g(),amp=g(),pan=ac.createStereoPanner?ac.createStereoPanner():null,lfo=o(),lv=g(),lp=g(),lpn=g();
     os.connect(wg);wg.connect(amp);if(pan){amp.connect(pan);pan.connect(E.mix);lfo.connect(lpn);lpn.connect(pan.pan)}else amp.connect(E.mix);
@@ -569,7 +572,7 @@ function distMeter(){if(!E||!E.dMeter||!playing)return;const b=E.dBuf||(E.dBuf=n
   distL=Math.max(pk,distL*.97);if(!E.dLast||Math.abs(Math.log(Math.max(distL,1e-4)/E.dLast))>.1){E.dLast=Math.max(distL,1e-4);distGain(E,.15)}
   /* the loudness match: clipping and folding pack a four-voice drone much denser than its peaks show, so the loudness in and out
      is compared (smoothed over about a third of a second) and a makeup gain evens them out; at Off it stays at 1 */
-  const o=E.dOb||(E.dOb=new Float32Array(E.dOut.fftSize));E.dOut.getFloatTimeDomainData(o);let si=0,so=0;for(let i=0;i<b.length;i++){si+=b[i]*b[i];so+=o[i]*o[i]}
+  const o=E.dOb||(E.dOb=new Float32Array(E.dOut.fftSize)),r=E.dRb||(E.dRb=new Float32Array(E.dRef.fftSize));E.dOut.getFloatTimeDomainData(o);E.dRef.getFloatTimeDomainData(r);let si=0,so=0;for(let i=0;i<r.length;i++){si+=r[i]*r[i];so+=o[i]*o[i]}
   E.ri=(E.ri||si)*.92+si*.08;E.ro=(E.ro||so)*.92+so*.08;
   const mk=state.dist>0&&E.ro>1e-9?clamp(Math.sqrt(E.ri/E.ro),.1,4):1;if(Math.abs(Math.log(mk/distMk))>.03){distMk=mk;sv(E,E.dMk.gain,mk,.12)}}
 function crushGain(E){distGain(E);const K=bits(state.crush)?crushK(drv(state.drive)):1;if(E.cK!=null&&Math.abs(Math.log(K/E.cK))<.15)return;E.cK=K;
@@ -592,7 +595,7 @@ function applyVoice(E,i,tc,noCrush){
 }
 const GA={
   voices(E){for(let i=0;i<4;i++)applyVoice(E,i)},
-  filter(E){sv(E,E.filter.frequency,cutHz(state.cut));sv(E,E.filter.Q,qOf(state.res));sv(E,E.flfo.frequency,E.fit?E.fit.fl:lfoHz(state.frate));sv(E,E.flg.gain,state.fdepth*3600)},
+  filter(E){sv(E,E.filter.frequency,cutHz(state.cut));sv(E,E.filter.Q,qOf(state.res));for(const f of [E.dFa,E.dFb])if(f){sv(E,f.frequency,cutHz(state.cut));sv(E,f.Q,qOf(state.res))}sv(E,E.flfo.frequency,E.fit?E.fit.fl:lfoHz(state.frate));sv(E,E.flg.gain,state.fdepth*3600)},
   color(E){const D=drv(state.drive),b=bits(state.crush);sv(E,E.pre.gain,.25*D);sv(E,E.post.gain,D**-.45);if(b!==E.bits){E.crush.curve=curveCrush(b);E.bits=b}crushGain(E)},
   space(E){
     sv(E,E.wet.gain,state.space*1.1);sv(E,E.dry.gain,1-state.space*.55);
@@ -623,7 +626,7 @@ const GA={
     sv(E,E.nAmp.gain,L*(1-state.nld/2));sv(E,E.nLv.gain,L*state.nld/2);sv(E,E.nLfo.frequency,E.fit?E.fit.nl:lfoHz(state.nlr));
     sv(E,E.nToMix.gain,state.nroute==='filter'?1:0);sv(E,E.nToFx.gain,state.nroute==='direct'?1:0);crushGain(E);
   },
-  master(E){if(E.offline)sv(E,E.master.gain,E.bake!=null?E.bake:state.vol**2);else{if(playing)sv(E,E.master.gain,state.vol**2,.08);loopVolume()}}
+  master(E){if(E.offline)sv(E,E.master.gain,E.bake!=null?E.bake:volG());else{if(playing)sv(E,E.master.gain,volG(),.08);loopVolume()}}
 };
 function applyAll(E){for(const k in GA)GA[k](E)}
 function apply(grp){if(E)GA[grp](E)}
@@ -659,7 +662,7 @@ function start(){
   /* starting from silence: settle every setting instantly, then bring the drone in over 2 s and the reverb in more slowly over 4.5 s */
   if(fromSilence){applyInstant(E);const w=E.wet.gain,wt=state.space*1.1;w.cancelScheduledValues(t);w.setValueAtTime(0,t);w.linearRampToValueAtTime(wt*.2,t+2);w.linearRampToValueAtTime(wt,t+4.5)}
   playing=true;
-  p.cancelScheduledValues(t);p.setValueAtTime(wasPaused?0:p.value,t);p.linearRampToValueAtTime(state.vol**2,t+2);
+  p.cancelScheduledValues(t);p.setValueAtTime(wasPaused?0:p.value,t);p.linearRampToValueAtTime(volG(),t+2);
   wakeOn();session();if(!raf)loopDraw();ui();uiLoop();
 }
 function stop(){
@@ -725,7 +728,10 @@ function renderPlan(){
   el.innerHTML=h;$('#fitBtn').hidden=T>360;
 }
 function schedPlan(){if(!planRaf)planRaf=requestAnimationFrame(()=>{planRaf=0;renderPlan()})}
-const REFV=.49;
+/* S007: BOXO itself 6 dB louder (the owner: the music after it was "super loud"; "Making the default volume 100% doesn’t make sense
+   to me"), so the 70 % start plays near music's level (about -16 LUFS). One gain for the live sound, the fade-ins and loops */
+const LIFT=2,REFV=.49*LIFT;
+function volG(){return state.vol**2*LIFT}
 async function renderRaw(len,raw,master){
   const sr=48000,pl=fitPlan(len,raw,sr),R=RT[state.rtype];
   const tail=R.algo?3:(R.pre+R.dur)*(state.rtype==='shimmer'?2:1),P=Math.ceil((tail+3)*sr/128)*128,X=Math.floor(.1*sr),total=P+pl.Ls+X;
@@ -743,7 +749,12 @@ function ensureCtx(){
   if(!ctx){const AC=window.AudioContext||window.webkitAudioContext;try{ctx=new AC({latencyHint:'playback'})}catch(e){ctx=new AC()}
     E=graph(ctx);E.an=ctx.createAnalyser();E.an.fftSize=2048;E.out.connect(E.an);E.outOn=true;E.an.connect(ctx.destination);
     E.dMeter=ctx.createAnalyser();E.dMeter.fftSize=2048;E.post.connect(E.dMeter);   /* S005: Distortion's input level, live only (after the output meter) */
-    E.dOut=ctx.createAnalyser();E.dOut.fftSize=2048;E.fPost.connect(E.dOut);E.oPost.connect(E.dOut);   /* and its output, before the loudness match */
+    E.dOut=ctx.createAnalyser();E.dOut.fftSize=2048;   /* and its output, before the loudness match */
+    /* S007: the Filter now follows Texture, so the loudness in and out is compared as the Filter leaves it: each side through a copy
+       of the Filter (same cutoff, resonance and sweep). The input's peak, which sets how hard the shapers are driven, stays unfiltered */
+    const fcopy=()=>{const f=ctx.createBiquadFilter();f.type='lowpass';E.flg.connect(f.detune);return f};E.dFa=fcopy();E.dFb=fcopy();
+    E.dRef=ctx.createAnalyser();E.dRef.fftSize=2048;E.post.connect(E.dFa);E.dFa.connect(E.dRef);
+    E.fPost.connect(E.dFb);E.oPost.connect(E.dFb);E.dFb.connect(E.dOut);
     ctx.onstatechange=()=>{if(playing&&ctx.state!=='running')fadeBack();ui();if(ctx.state==='running'&&!raf)loopDraw()};applyInstant(E)}
   const r=ctx.resume();if(r&&r.catch)r.catch(()=>{});
 }
@@ -752,7 +763,7 @@ function keepAlive(){media();if(melMode!=='silent'||mel.dataset.sr!==String(ctx.
    so the volume is set to silence and the 2 s fade-in of a fresh Play is scheduled from that moment: however the sound
    comes back (Resume, the page coming back into view, the phone resuming on its own), it fades in instead of jumping
    back at full volume, which the owner heard as an occasional pop at start-up, in the AirPods. */
-function fadeBack(){if(!E)return;const t=ctx.currentTime,p=E.master.gain;p.cancelScheduledValues(t);p.setValueAtTime(0,t);p.linearRampToValueAtTime(state.vol**2,t+2)}
+function fadeBack(){if(!E)return;const t=ctx.currentTime,p=E.master.gain;p.cancelScheduledValues(t);p.setValueAtTime(0,t);p.linearRampToValueAtTime(volG(),t+2)}
 function liveOut(on){if(!E)return;if(on&&!E.outOn){E.out.connect(E.an);E.outOn=true}else if(!on&&E.outOn){try{E.out.disconnect(E.an)}catch(e){}E.outOn=false}}
 function idle(){clearTimeout(stopTimer);stopTimer=setTimeout(()=>{if(!playing&&ctx){ctx.suspend().catch(()=>{});if(melMode==='silent')try{mel.pause()}catch(e){}}},1700)}
 
@@ -848,7 +859,7 @@ function loopEl(){if(LE.el)return LE.el;const a=new Audio();a.setAttribute('play
     uiLoop();ui();say('This phone couldn’t play the track ('+LE.err+')')});
   a.addEventListener('playing',()=>{if(LE.isLoop){clearTimeout(LE.wd);LE.keep=null}});
   return LE.el=a}
-function loopVolume(){if(LE.el)try{LE.el.volume=clamp(state.vol**2/LE.bakedVol,0,1)}catch(e){}}
+function loopVolume(){if(LE.el)try{LE.el.volume=clamp(volG()/LE.bakedVol,0,1)}catch(e){}}
 /* if the phone can't open the compressed track, rebuild it as WAV (up to 10 min) from the kept pattern */
 function fallbackWAV(why){
   if(!LE.keep||LE.kind==='WAV')return false;
@@ -881,7 +892,7 @@ function makeLoop(){
   loop.state='rendering';loop.phase='pattern';loop.pct=0;loop.mkLen=Lp;uiLoop();ui();
   setTimeout(async()=>{
     try{
-      const bv=state.vol**2;let r=await renderRaw(Lp,false,bv);sealSeam(r);
+      const bv=volG();let r=await renderRaw(Lp,false,bv);sealSeam(r);
       const aac=await canAAC(),F=Math.min(20,Math.max(4,T*.2));
       /* play once: the full length then a fade. repeat: at least 30 min, so the player restarts rarely */
       let len=once?T+F:Math.max(T,1800);const cut=!aac&&len>600;if(cut)len=600;
@@ -1246,29 +1257,43 @@ function gridMenu(a){const i=gmIdx;closeGM();if(i<0||a==='cancel')return;
   if(a==='restore'){delete gmine[i];store.set(GK,gmine);renderGrid();if(state.gsq===i)playSquare(i,!playing);say(gName(i)+' restored')}}
 document.addEventListener('pointerdown',e=>{if(!$('#gmenu').hidden&&!e.target.closest('#gmenu'))closeGM()},true);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#gmenu').hidden)closeGM()});
-/* The graph's colour (the owner: "the graph morphs between all the colors of the grid randomly, maybe at the speed of a chosen LFO
-   (maybe the filter LFO or...?)"). While Easy mode plays, it moves to a random square's colour once per cycle of the filter's LFO,
-   in OKLab, so the blends stay clean. The plate takes a dark shade of the colour and the line a light one, so the line always reads
-   and the graph stays calm at night. Tapping a square brings the graph to that square's colour first */
-const scopeEl=$('.scope');let baseScope=null,sc={a:null,b:null,t0:0,d:1,j:-1,last:0,on:false};
+/* The graph's colour. The owner, S005: "the graph morphs between all the colors of the grid randomly, maybe at the speed of a chosen LFO
+   (maybe the filter LFO or...?)"; S007: "The graph is supposed to use all 16 colors of the grid, and each grid's coloring will be different
+   for each family", and timed "in ratios". While Easy mode plays, the background is the grid's own colour (gCol), moving in OKLab to a
+   random other square's colour at every quarter of the filter LFO's cycle (halved while a step would be under 12 s, doubled while over
+   45 s), so each colour arrives at a peak, trough or midpoint of the sweep; each fade lasts the whole step. The line and text are grid
+   White on the deeper colours and grid Black on the light ones, whichever reads better, blended where they cross (S007: white on the
+   light squares read 1.3-2.4:1). Tapping a square brings its colour in 2.5 s */
+const scopeEl=$('.scope');let baseScope=null,sc={a:null,b:null,t0:0,d:1,j:-1,last:0,on:false,ph:null,pt:0,E:null,k:null,tap:false,ink:null,it:0};
+const SCW='#f7f6ef',SCB='#141411';   /* BOXO grid White and Black */
 const s2l=c=>{c/=255;return c<=.04045?c/12.92:((c+.055)/1.055)**2.4},l2s=c=>Math.round(clamp(c<=.0031308?12.92*c:1.055*c**(1/2.4)-.055,0,1)*255);
 function oklab(h){const [r,g,b]=hx(h).map(s2l),l=Math.cbrt(.4122214708*r+.5363325363*g+.0514459929*b),m=Math.cbrt(.2119034982*r+.6806995451*g+.1073969566*b),s=Math.cbrt(.0883024619*r+.2817188376*g+.6299787005*b);
   return [.2104542553*l+.793617785*m-.0040720468*s,1.9779984951*l-2.428592205*m+.4505937099*s,.0259040371*l+.7827717662*m-.808675766*s]}
 function okHex([L,a,b]){const l=(L+.3963377774*a+.2158037573*b)**3,m=(L-.1055613458*a-.0638541728*b)**3,s=(L-.0894841775*a-1.291485548*b)**3;
   return '#'+[4.0767416621*l-3.3077115913*m+.2309699292*s,-1.2684380046*l+2.6097574011*m-.3413193965*s,-.0041960863*l-.7034186147*m+1.707614701*s].map(x=>l2s(x).toString(16).padStart(2,'0')).join('')}
-function tints([L,a,b]){const C=Math.hypot(a,b),h=Math.atan2(b,a),k=(L2,C2)=>okHex([L2,C2*Math.cos(h),C2*Math.sin(h)]);
-  return {plate:k(.19+.12*L,Math.min(C*.55,.045)),trace:k(Math.max(.84,L+.04),Math.min(C*1.1,.1))}}
+const SCWL=oklab(SCW),SCBL=oklab(SCB),SCWY=lumC(SCW),SCBY=lumC(SCB);
+function tints(c){const plate=okHex(c),Y=lumC(plate);return {plate,ink:(SCWY+.05)/(Y+.05)>=(Y+.05)/(SCBY+.05)?SCWL:SCBL}}   /* the ink that reads better */
+/* the filter LFO's phase (a sine from 0 when the engine started it, E.t0), followed on the audio clock at the rate set */
+function fPhase(){if(!E||!ctx||E.t0==null)return null;const t=ctx.currentTime,f=lfoHz(state.frate);
+  if(sc.E!==E||sc.ph==null){sc.E=E;sc.ph=2*Math.PI*f*(t-E.t0)}else sc.ph+=2*Math.PI*f*Math.max(0,t-sc.pt);sc.pt=t;return sc.ph}
+function scDiv(f){let n=4;const T=1/f;while(T/n<12&&n>1)n/=2;while(T/n>45&&n<16)n*=2;return n}   /* colour steps per filter cycle */
 const scNow=()=>{if(!sc.a)return null;const p=clamp((performance.now()/1000-sc.t0)/sc.d,0,1),u=p*p*(3-2*p);return sc.a.map((x,k)=>x+(sc.b[k]-x)*u)};
-function scShow(c){const t=tints(c);scopeEl.style.setProperty('--plate',t.plate);scopeEl.style.setProperty('--trace',t.trace);scopeCol={trace:t.trace,grid:rgbaC(t.trace,.14)};sc.on=true}
-function scPaint(force){if(!easy)return;
+/* the ink crossfades over about a second when the background passes from light to deep, and rests on pure White or Black */
+function scShow(c){const t=tints(c),now=performance.now()/1000,a=sc.ink&&now-sc.it<1?Math.exp(-(now-sc.it)/.3):0;sc.it=now;
+  sc.ink=sc.ink?t.ink.map((x,k)=>x+(sc.ink[k]-x)*a):t.ink;if(sc.ink.every((x,k)=>Math.abs(x-t.ink[k])<.002))sc.ink=t.ink;const tr=okHex(sc.ink);
+  scopeEl.style.setProperty('--plate',t.plate);scopeEl.style.setProperty('--trace',tr);scopeEl.classList.add('tint');scopeCol={trace:tr,grid:rgbaC(tr,.14)};sc.on=true}
+function scPaint(force){const ph=fPhase();if(!easy)return;
   if(!sc.a||force&&!sc.on){const j=state.gsq>=0?state.gsq:sc.j>=0?sc.j:6;sc.j=j;sc.a=sc.b=oklab(gCol(j));sc.t0=0;sc.d=1}
   const now=performance.now()/1000;
-  if(playing&&ctx&&ctx.state==='running'&&now-sc.t0>=sc.d){sc.a=sc.b;let j;do j=Math.floor(Math.random()*16);while(j===sc.j);
-    sc.j=j;sc.b=oklab(gCol(j));sc.t0=now;sc.d=clamp(1/lfoHz(state.frate),12,180)}
+  if(playing&&ctx&&ctx.state==='running'&&ph!=null){const f=lfoHz(state.frate),u=2*Math.PI/scDiv(f),k=Math.floor((ph-Math.PI/2)/u);
+    if(sc.k==null||sc.tap&&now-sc.t0<sc.d)sc.k=k;   /* a tapped colour comes in first; the next step waits for the next quarter */
+    else if(k!==sc.k){sc.k=k;sc.tap=false;sc.a=scNow()||sc.b;let j;do j=Math.floor(Math.random()*16);while(j===sc.j);
+      sc.j=j;sc.b=oklab(gCol(j));sc.t0=now;sc.d=Math.max(1,((k+1)*u+Math.PI/2-ph)/(2*Math.PI*f))}}
+  else sc.k=null;
   if(!force&&now-sc.last<.1)return;sc.last=now;scShow(scNow())}
-function scGo(i){if(!easy)return;const c=scNow();sc.a=c||oklab(gCol(i));sc.b=oklab(gCol(i));sc.j=i;sc.t0=performance.now()/1000;sc.d=2.5;
+function scGo(i){if(!easy)return;const c=scNow();sc.a=c||oklab(gCol(i));sc.b=oklab(gCol(i));sc.j=i;sc.t0=performance.now()/1000;sc.d=2.5;sc.tap=true;
   scPaint(true);if(!raf)drawPreview()}
-function scOff(){if(!sc.on)return;scopeEl.style.removeProperty('--plate');scopeEl.style.removeProperty('--trace');if(baseScope)scopeCol=baseScope;sc.on=false}
+function scOff(){if(!sc.on)return;scopeEl.style.removeProperty('--plate');scopeEl.style.removeProperty('--trace');scopeEl.classList.remove('tint');if(baseScope)scopeCol=baseScope;sc.on=false;sc.ink=null}
 function renderVoices(){
   voicesEl.innerHTML=[0,1,2,3].map(i=>`<article class="voice" data-sec="v${i+1}">
     <div class="vh"><div><h3><button class="foldt" data-fold="v${i+1}" aria-expanded="true">Voice ${i+1}</button></h3><div class="ms"><button class="msb" data-mute="${i}" aria-pressed="false" aria-label="Mute voice ${i+1}">M</button><button class="msb" data-solo="${i}" aria-pressed="false" aria-label="Solo voice ${i+1}">S</button></div></div><div class="note"><b id="v${i}-n"></b><span><span id="v${i}-i"></span> · ${numIn(`v${i}-hz`,`Voice ${i+1} frequency in hertz, or a note like A3`)} Hz</span></div></div>
@@ -1443,7 +1468,7 @@ function press(b){
   if(d.o){const i=+d.v,v=state.voices[i];setPitch(i,v.st+12*(+d.o),v.fine,true,true);return}
   if(d.len||d.fit){if(d.fit&&loopLen>360)return;loopLen=d.fit?bestLen():+d.len;store.set(LOOPK,loopLen);if(LE.url&&loopLen!==loop.reqT)loop.stale=true;renderPlan();uiLoop();if(d.fit)say('Loop length '+fLen(loopLen));return}
   if(b.id==='setBtn'){toggleSettings();return}
-  if(d.fold){const id=d.fold;if(folds.has(id))folds.delete(id);else folds.add(id);store.set(FOLDK,[...folds]);applyFolds();return}
+  if(d.fold){const id=d.fold;if(folds.has(id)){folds.delete(id);if(id==='voices')['v1','v2','v3','v4'].forEach(v=>folds.delete(v))}else folds.add(id);store.set(FOLDK,[...folds]);applyFolds();return}   /* S007: opening Voices opens all four (the owner: "Open Voices should open all four") */
   if(d.look){setLook(d.look);return}
   if(d.snap){clearFset();state.snap=d.snap;state.voices.forEach(v=>{if(d.snap!=='free')v.st=Math.round(v.st);else{v.st=Math.round((v.st+v.fine/100)*100)/100;v.fine=0}});syncAll();apply('voices');dirty();return}
   if(d.nt){state.ntype=d.nt;syncHead();apply('noise');dirty();return}
@@ -1464,7 +1489,7 @@ document.addEventListener('visibilitychange',()=>{
   if(document.visibilityState==='visible'&&playing){wakeOn();if(ctx&&ctx.state!=='running'){fadeBack();const r=ctx.resume();if(r&&r.catch)r.catch(()=>{})}ui()}
 });
 window.droneDebug=()=>{let pk=0;if(E){const b=new Float32Array(E.an.fftSize);E.an.getFloatTimeDomainData(b);for(const x of b)pk=Math.max(pk,Math.abs(x))}
-  return{ctx:ctx&&ctx.state,sr:ctx&&ctx.sampleRate,playing,peak:pk,f0:E?E.v[0].o.frequency.value:0,lfo0:E?E.v[0].lfo.frequency.value:0,wet:E?E.wet.gain.value:0,master:E?E.master.gain.value:0,state,loop:{state:loop.state,len:loop.len,T:loop.T,once:loop.once,stale:loop.stale,fileLen:loop.fileLen,aac:loop.aac},LE:{err:LE.err,active:LE.active,isLoop:LE.isLoop,url:LE.url.slice(0,5),t:LE.el?LE.el.currentTime:0,dur:LE.el?LE.el.duration:0,paused:LE.el?LE.el.paused:null,loopAttr:LE.el?LE.el.loop:null},melMode,melPaused:mel?mel.paused:null,outOn:E&&E.outOn,hist:hist.length,fset:curFset,fsShift,mode:easy?'easy':'adv',gsq:state.gsq,morph:mBusy,mine:Object.keys(gmine),plate:scopeEl.style.getPropertyValue('--plate'),trace:scopeEl.style.getPropertyValue('--trace'),wg:E?E.v.map(n=>+n.wg.gain.value.toFixed(3)):null,pans:E?E.v.map(n=>n.pan?+n.pan.pan.value.toFixed(2):0):null,freqs:E?E.v.map(n=>+n.o.frequency.value.toFixed(2)):null,types:E?E.v.map(n=>n.o.type):null}};
+  return{ctx:ctx&&ctx.state,sr:ctx&&ctx.sampleRate,playing,peak:pk,f0:E?E.v[0].o.frequency.value:0,lfo0:E?E.v[0].lfo.frequency.value:0,wet:E?E.wet.gain.value:0,master:E?E.master.gain.value:0,state,loop:{state:loop.state,len:loop.len,T:loop.T,once:loop.once,stale:loop.stale,fileLen:loop.fileLen,aac:loop.aac},LE:{err:LE.err,active:LE.active,isLoop:LE.isLoop,url:LE.url.slice(0,5),t:LE.el?LE.el.currentTime:0,dur:LE.el?LE.el.duration:0,paused:LE.el?LE.el.paused:null,loopAttr:LE.el?LE.el.loop:null},melMode,melPaused:mel?mel.paused:null,outOn:E&&E.outOn,hist:hist.length,fset:curFset,fsShift,mode:easy?'easy':'adv',gsq:state.gsq,morph:mBusy,mine:Object.keys(gmine),plate:scopeEl.style.getPropertyValue('--plate'),trace:scopeEl.style.getPropertyValue('--trace'),scj:sc.j,sck:sc.k,ct:ctx?ctx.currentTime:0,ft0:E?E.t0:null,wg:E?E.v.map(n=>+n.wg.gain.value.toFixed(3)):null,pans:E?E.v.map(n=>n.pan?+n.pan.pan.value.toFixed(2):0):null,freqs:E?E.v.map(n=>+n.o.frequency.value.toFixed(2)):null,types:E?E.v.map(n=>n.o.type):null}};
 /* S006, for the tests: the current sound's loudness, rendered offline (as a loop is) for len seconds, K-weighted as in
    ITU-R BS.1770 (a high shelf at 1.5 kHz and a high-pass at 38 Hz), both channels summed; LUFS without gating */
 window.droneLoud=async len=>{const r=await renderRaw(len||160,true),B=r.buf,sr=B.sampleRate,P=r.P,N=r.pl.Ls,cs=Math.cos,sn=Math.sin,PI=Math.PI;
